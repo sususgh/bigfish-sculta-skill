@@ -16,7 +16,33 @@ Direct ZIP:
 4. Copy the skill folder into the AI host's documented skills directory.
 5. Refresh/reload skills in that host.
 
-The correct destination directory and reload command depend on the host application. Confirm DSH's skill loader documentation or configuration before selecting a path. This repository does not currently prove a specific DSH skills directory.
+### DSH default installation directory
+
+DSH's default global skills directory is `~/.dsh/skills/` (Windows: `%USERPROFILE%\\.dsh\\skills\\`). Install BigFish as:
+
+```text
+<DSH_HOME>/skills/bigfish-sculta/SKILL.md
+```
+
+On Windows PowerShell, this command downloads the current GitHub main-branch archive and installs the skill file:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $HOME '.dsh' }
+$skillDir = Join-Path $dshHome 'skills/bigfish-sculta'
+$zip = Join-Path $env:TEMP 'bigfish-sculta-main.zip'
+$extract = Join-Path $env:TEMP 'bigfish-sculta-main'
+Invoke-WebRequest 'https://github.com/sususgh/bigfish-sculta-skill/archive/refs/heads/main.zip' -OutFile $zip
+if (Test-Path $extract) { Remove-Item $extract -Recurse -Force }
+Expand-Archive $zip -DestinationPath $extract -Force
+New-Item -ItemType Directory -Path $skillDir -Force | Out-Null
+Copy-Item (Join-Path $extract 'bigfish-sculta-skill-main/SKILL.md') (Join-Path $skillDir 'SKILL.md') -Force
+Remove-Item $zip -Force
+Remove-Item $extract -Recurse -Force
+Write-Host "BigFish installed to $skillDir"
+```
+
+After installation, reload DSH or start a new session. Confirm the skill appears in DSH's skill list. Do not use `dsh plugin add` for BigFish.
 
 ## Use it
 
