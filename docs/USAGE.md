@@ -21,7 +21,7 @@ Direct ZIP:
 DSH's default global skills directory is `~/.dsh/skills/` (Windows: `%USERPROFILE%\\.dsh\\skills\\`). Install BigFish as:
 
 ```text
-<DSH_HOME>/skills/bigfish-sculta/SKILL.md
+<DSH_HOME>/skills/bigfish-sculta-skill/SKILL.md
 ```
 
 On Windows PowerShell, this command downloads the current GitHub main-branch archive and installs the skill file:
