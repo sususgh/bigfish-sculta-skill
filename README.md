@@ -39,7 +39,7 @@
 
 安装脚本位于 `runtime/`，会克隆并编译上述四个上游项目，随后启动统一的 MCP `achieve` 调度入口。具体步骤见 [运行时安装说明](runtime/README.md)。
 
-注意：这是真正的原生引擎调度层，但仍不等于所有 AI 生成功能已经齐备。TRELLIS.2 / Step1X-3D 等图像/文本到 3D 模型权重尚未由安装器部署；Godot 游戏运行时也尚未接入。DSH 的核心仓库及其原生 Skill/MCP 加载约定尚未确认，因此暂不宣称 DSH 已自动识别并完成连接。
+注意：这是真正的原生引擎调度层，但仍不等于所有 AI 生成功能已经齐备。TRELLIS.2 / Step1X-3D 等图像/文本到 3D 模型权重尚未由安装器部署；Godot 游戏运行时也尚未接入。我们已核对 DeepSeek Harness 上游文档：它支持 `SKILL.md` 目录技能、`%DSH_HOME%\\skills` 用户技能根，以及官方 `@deepseek-ai/dsh-mcp-client` stdio 配置。安装器会把技能放进 DSH 用户技能目录，并生成 MCP profile patch；仍需把 patch 合并进你正在使用的 DSH profile，之后才能完成宿主侧联通测试。
 
 ## 从 GitHub 直接安装
 
