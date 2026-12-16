@@ -1,0 +1,55 @@
+{
+  "name": "@sususgh/bigfish-sculta-skill",
+  "version": "0.1.0",
+  "description": "BigFish 3D creation skill for DSH: Sculta modeling, 3D assets, animation pipelines, and game-production workflows.",
+  "type": "module",
+  "license": "MIT",
+  "author": "sususgh",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sususgh/bigfish-sculta-skill.git"
+  },
+  "homepage": "https://github.com/sususgh/bigfish-sculta-skill",
+  "bugs": {
+    "url": "https://github.com/sususgh/bigfish-sculta-skill/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh-skill",
+    "agent-skill",
+    "sculta",
+    "3d-modeling",
+    "3d-animation",
+    "game-development",
+    "mcp"
+  ],
+  "files": [
+    "dsh",
+    "SKILL.md",
+    "README.md",
+    "docs",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./dsh/index.js",
+    "./skill": "./SKILL.md",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {},
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check dsh/index.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
