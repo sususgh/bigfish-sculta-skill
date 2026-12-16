@@ -1,6 +1,6 @@
 # BigFish Skill — Installation and Usage
 
-BigFish is a GitHub-downloadable Skill plus an optional executable multi-engine MCP runtime. It is not a DSH plugin and must not be installed with npm or dsh plugin add.
+BigFish is a GitHub-downloadable Skill plus an executable multi-engine MCP runtime. It is not a DSH plugin package and is not installed with npm.
 
 ## Download
 
@@ -8,65 +8,50 @@ Repository: https://github.com/sususgh/bigfish-sculta-skill
 
 ZIP: https://github.com/sususgh/bigfish-sculta-skill/archive/refs/heads/main.zip
 
-## Install the executable Windows runtime
+## Install on Windows 10/11
 
-Requirements: Windows 10/11 x64, Git for Windows, Rust stable (cargo), Python 3.10+, and network access to clone the engine repositories and download Rust dependencies.
+Requirements: Windows x64, Git for Windows, Rust stable (cargo), Python 3.10+, and network access to clone the engine repositories and download Rust dependencies.
 
-From the extracted repository in PowerShell:
+From the extracted BigFish repository in PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\runtime\install-windows.ps1 -InstallRoot D:\BigFish
 ```
 
-This clones Sculta, Hullyeah, BoneDry and Jolteon into D:\BigFish\engines, builds their MCP/CLI binaries, and copies SKILL.md into D:\BigFish\skill. It does not install GPU AI model weights.
+The installer:
+1. Clones Sculta, Hullyeah, BoneDry and Jolteon into D:\BigFish\engines.
+2. Builds their native MCP/CLI binaries.
+3. Installs the Skill to %USERPROFILE%\.dsh\skills\bigfish-sculta-skill\SKILL.md (or $DSH_HOME\skills\bigfish-sculta-skill\SKILL.md when DSH_HOME is set).
+4. Generates a DSH MCP profile patch at D:\BigFish\skill\dsh-mcp.patch.yml.
 
-Verify the installation:
+It does not install GPU AI model weights.
+
+## Verify
 
 ```powershell
 .\runtime\verify-windows.ps1 -InstallRoot D:\BigFish
 ```
 
-Start the MCP gateway manually:
-
-```powershell
-.\runtime\start-bigfish.ps1 -InstallRoot D:\BigFish
-```
-
-The gateway exposes the upstream cross-engine goal planner as an MCP tool named achieve. It can plan named outputs and dispatch calls to Sculta, Hullyeah, BoneDry and Jolteon.
+This checks expected native binaries and runs upstream goal-planner unit tests. Full acceptance still requires calling achieve for a real task and inspecting generated files and receipts.
 
 ## Connect to DSH
 
-The exact DSH core repository and its skill/MCP loading contract are not yet confirmed. Do not assume a skills directory or claim DSH auto-discovery works until the actual DSH runtime is identified and tested.
+The upstream DeepSeek Harness skill filesystem provider documents these roots:
+- Project: .dsh/skills and .agents/skills
+- User: %DSH_HOME%\skills, defaulting to %USERPROFILE%\.dsh\skills
+- Shared agent root: %USERPROFILE%\.agents\skills
 
-Generic MCP launch configuration (for MCP-compatible hosts):
+The DSH model-facing skill catalog requires the first-party skill registry, filesystem provider and tool consumer:
+- @deepseek-ai/dsh-skill
+- @deepseek-ai/dsh-skill-filesystem
+- @deepseek-ai/dsh-tool-skill
 
-```json
-{
-  "mcpServers": {
-    "bigfish": {
-      "command": "powershell.exe",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        "D:\\BigFish\\skill\\start-bigfish.ps1"
-      ]
-    }
-  }
-}
-```
+When those components are mounted, DSH discovers the BigFish SKILL.md from the user skill root and updates the catalog when the directory changes. Users can invoke it with /bigfish-sculta-skill or let the model load it from the catalog.
 
-After connecting, verify the host lists the BigFish achieve tool and call achieve with a small Sculta geometry task. A Skill file being present is not proof that the MCP server is connected.
+To expose the executable engines, merge the generated D:\BigFish\skill\dsh-mcp.patch.yml row into the active DSH profile's cordis.patch.yml. It configures @deepseek-ai/dsh-mcp-client with stdio transport and starts the BigFish achieve gateway. The installer deliberately does not edit the active DSH profile automatically.
 
-## Use it
-
-In a host that has loaded the Skill and connected the MCP gateway, ask in normal chat:
-- “用大肥鱼生成一个低多边形奇幻村庄模型。”
-- “检查这个 GLB 网格，修复法线并生成 UV 和碰撞体。”
-- “给这个角色准备骨骼和一段走路动画。”
-- “为这个模型制作灯光并渲染预览。”
+The MCP server exposes one planner tool, achieve. Confirm DSH lists mcp__bigfish__achieve before asking it to create or process assets.
 
 ## Capability boundaries
 
@@ -81,4 +66,4 @@ The runtime verification script checks executable presence and upstream planner 
 
 ## API configuration
 
-BigFish uses the LLM/API already configured in the host application. No API key is stored in this repository.
+BigFish uses the LLM/API already configured in DSH. No API key is stored in this repository.
