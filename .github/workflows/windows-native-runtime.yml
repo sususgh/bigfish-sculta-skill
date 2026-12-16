@@ -9,6 +9,10 @@ on:
       - "docs/USAGE.md"
       - ".github/workflows/windows-native-runtime.yml"
 
+concurrency:
+  group: bigfish-windows-native-runtime
+  cancel-in-progress: true
+
 jobs:
   build-and-verify:
     runs-on: windows-latest
