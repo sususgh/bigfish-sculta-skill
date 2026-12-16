@@ -1,5 +1,5 @@
 ---
-name: bigfish-sculta
+name: bigfish-sculta-skill
 description: 大肥鱼 BigFish AI 3D 创作技能。用于文字/图片生成 3D 模型、AI 生成 PBR 贴图和材质、角色骨骼绑定与 3D 动画、场景和游戏资产制作；以 Sculta 为核心几何基础，并按需调用开源 3D 生成、纹理、动画和游戏引擎项目。
 ---
 
