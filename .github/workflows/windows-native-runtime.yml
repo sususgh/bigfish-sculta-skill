@@ -1,0 +1,43 @@
+name: Windows native runtime
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "runtime/**"
+      - "SKILL.md"
+      - "docs/USAGE.md"
+      - ".github/workflows/windows-native-runtime.yml"
+
+jobs:
+  build-and-verify:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout BigFish
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          git --version
+          python --version
+          cargo --version
+
+      - name: Install native engines
+        shell: pwsh
+        run: |
+          .\runtime\install-windows.ps1 -InstallRoot "$env:RUNNER_TEMP\BigFish"
+
+      - name: Verify native engines and planner tests
+        shell: pwsh
+        run: |
+          .\runtime\verify-windows.ps1 -InstallRoot "$env:RUNNER_TEMP\BigFish"
