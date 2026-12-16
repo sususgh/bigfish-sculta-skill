@@ -16,12 +16,11 @@
 2. Choose **Code → Download ZIP**.
 3. Extract the archive.
 4. Copy the skill folder containing `SKILL.md` into the skills directory supported by your AI application.
-5. Reload or refresh the application's skills list and confirm **bigfish-sculta** appears.
+5. Reload DSH or open a new session and confirm **bigfish-sculta** appears.
 
-If your AI host supports Git-based skill installation, use this repository URL:
-`https://github.com/sususgh/bigfish-sculta-skill.git`
+For DSH, the default global skills directory is `~/.dsh/skills/` (Windows: `%USERPROFILE%\\.dsh\\skills\\`). Create a subfolder named `bigfish-sculta` there and place `SKILL.md` inside it. A skill directory must contain its own `SKILL.md`.
 
-**Important:** Skill directory locations and install commands are host-specific. Do not use `dsh plugin add` for this repository. Confirm DSH's actual skill-loader path/command before claiming it is installed.
+**Important:** Do not use `dsh plugin add` for this repository. BigFish is installed as a skill directory, not as a plugin.
 
 ## How it works
 
