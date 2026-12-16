@@ -35,10 +35,10 @@ Sculta 是大肥鱼的核心几何/程序化建模基础。先检查 Sculta 的�
 
 ## 2.1 可执行引擎调度：BigFish MCP Gateway
 
-当宿主工具列表中出现 BigFish 网关的 `achieve` 工具时，必须优先使用它执行真实的多引擎任务，不要只输出脚本建议。
+当宿主工具列表中出现 BigFish 网关时，必须优先使用它执行真实的多引擎任务，不要只输出脚本建议。DSH 中完整工具名为 `mcp__bigfish__achieve`；其他 MCP 宿主通常显示原始工具名 `achieve`。
 
-- 先调用 `achieve({"catalog":"planner"})` 获取当前 planner 示例和能力目录。
-- 对复杂任务先用 `achieve({"goals":[...],"products":{...},"plan_only":true})` 预览依赖图；确认计划合理后，再提交相同请求并移除 `plan_only`。
+- 先调用 BigFish 的 achieve 工具（DSH 名称 `mcp__bigfish__achieve`），参数为 `{"catalog":"planner"}`，获取当前 planner 示例和能力目录。
+- 对复杂任务先调用 achieve，参数为 `{"goals":[...],"products":{...},"plan_only":true}` 预览依赖图；确认计划合理后，再提交相同参数并移除 `plan_only`。
 - 每个 product 必须指定实际引擎（sculta、hullyeah、bonedry、jolteon；只有运行时明确提供时才使用 rootcause），并提供 `code` 或 `calls` 二者之一。
 - 用 `${goal}` 或 `${goal:slot}` 将上游产物传给下游引擎。让 planner 自动安排依赖顺序，不要假设某个引擎已运行。
 - 对几何模型优先使用 Sculta；对网格修复/UV/烘焙/碰撞体使用 Hullyeah；对骨骼/运动/动画使用 BoneDry；对灯光和渲染使用 Jolteon。
