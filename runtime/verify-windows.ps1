@@ -1,7 +1,10 @@
 [CmdletBinding()]
-param([string]$InstallRoot = "D:\BigFish")
+param([string]$InstallRoot = "D:\BigFish", [string]$DshHome = "")
 $ErrorActionPreference = "Stop"
 $enginesRoot = Join-Path $InstallRoot "engines"
+if ([string]::IsNullOrWhiteSpace($DshHome)) {
+    $DshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $HOME ".dsh" }
+}
 $checks = @(
     @{Name="Sculta MCP";Path="sculta\target\release\sculta-mcp.exe"},
     @{Name="Hullyeah MCP";Path="hullyeah\target\release\hullyeah-mcp.exe"},
@@ -13,6 +16,12 @@ foreach ($check in $checks) {
     if (-not (Test-Path $exe)) { throw "MISSING: $($check.Name): $exe" }
     Write-Host "PASS: $($check.Name) binary exists."
 }
+$skillFile = Join-Path $DshHome "skills\bigfish-sculta-skill\SKILL.md"
+if (-not (Test-Path $skillFile)) { throw "DSH Skill file not found: $skillFile" }
+Write-Host "PASS: DSH Skill installed at $skillFile"
+$patchFile = Join-Path $InstallRoot "skill\dsh-mcp.patch.yml"
+if (-not (Test-Path $patchFile)) { throw "DSH MCP profile patch missing: $patchFile" }
+Write-Host "PASS: DSH MCP profile patch exists at $patchFile"
 $planner = Join-Path $enginesRoot "sculta\examples\goal-planner"
 Push-Location $planner
 try {
