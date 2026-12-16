@@ -1,58 +1,39 @@
-# BigFish Sculta Skill
+# BigFish — 3D Creation Skill
 
-**BigFish is a DSH-installable AI skill package.** Install it into DSH and the assistant gains specialized workflows for 3D modeling, animation-ready asset production, and game-development planning—usable from the normal DSH chat dialog through the LLM provider/API already configured in DSH.
+**BigFish is a portable AI skill package, not a DSH plugin or npm package.** Its core is the standard `SKILL.md` instruction file. Download this repository from GitHub and install the skill folder into an AI host's supported skills directory.
 
-This is not just a standalone Sculta tutorial and it is not the Sculta engine itself. It is a DSH plugin package that exposes BigFish skill instructions to the model through a callable DSH tool.
+## What BigFish helps with
 
-## What you can ask BigFish in DSH
+- Procedural 3D modeling with Sculta
+- Characters, props, environments, modular assets, and export workflows
+- Animation-ready mesh preparation and rigging/animation handoff
+- 3D scenes and game-production workflows
+- Integration planning for Blender, Godot, Unity, or Unreal
 
-- “Create a low-poly fantasy village with modular houses, trees, and props.”
-- “Model a detailed sci-fi prop and export it as GLB.”
-- “Create a stylized character and prepare it for rigging.”
-- “Plan a walk cycle and prepare the character/animation handoff.”
-- “Build a 3D platformer prototype plan with levels, assets, camera, physics, and UI.”
-- “Create and validate a set of game-ready environment assets.”
+## Install from GitHub
+
+1. Open the repository: https://github.com/sususgh/bigfish-sculta-skill
+2. Choose **Code → Download ZIP**.
+3. Extract the archive.
+4. Copy the skill folder containing `SKILL.md` into the skills directory supported by your AI application.
+5. Reload or refresh the application's skills list and confirm **bigfish-sculta** appears.
+
+If your AI host supports Git-based skill installation, use this repository URL:
+`https://github.com/sususgh/bigfish-sculta-skill.git`
+
+**Important:** Skill directory locations and install commands are host-specific. Do not use `dsh plugin add` for this repository. Confirm DSH's actual skill-loader path/command before claiming it is installed.
 
 ## How it works
 
-1. DSH loads this package as a plugin.
-2. The plugin registers `bigfish_sculta_skill_guide`.
-3. For a 3D/animation/game request, the model can call that tool to load BigFish production instructions.
-4. The LLM provider/model already configured in DSH reasons over the request and instructions.
-5. Connected Sculta CLI/MCP and animation/game-engine tools perform the actual work.
+The skill supplies specialist instructions and production workflows to the LLM already configured in the host application. It does not contain an LLM API key and does not replace the configured model.
 
-The package does **not** replace DSH's API configuration. It uses whichever LLM provider/model is already configured in DSH. It does not contain API keys.
+Actual 3D execution requires connected tools:
+- **Sculta** for procedural geometry, inspection, validation, and supported exports.
+- **Blender** or a compatible rigging tool for skeletons, weights, and animation where needed.
+- **Godot, Unity, or Unreal** for scene assembly, physics, gameplay, runtime testing, and playable builds.
 
-## Install into DSH
-
-The repository is structured as an npm package for DSH's plugin loader.
-
-After the package is published to npm, the intended install command is:
-
-```bash
-dsh plugin --profile web add @sususgh/bigfish-sculta-skill
-```
-
-For local development from a cloned repository:
-
-```bash
-npm install
-dsh plugin --profile web add .
-```
-
-Then reload the DSH plugin profile and verify that `bigfish_sculta_skill_guide` is registered. **The npm package must be published before the registry install command works.** A GitHub repository existing by itself does not make the npm package installable.
-
-## Execution requirements
-
-BigFish skill instructions are available through the DSH plugin tool. Real asset generation requires execution backends:
-- **Sculta** for procedural 3D geometry, inspection, and supported exports.
-- **BoneDry** or another compatible tool for rigging/animation, if available.
-- **Hullyeah** for mesh conditioning/collision workflows, if available.
-- **Jolteon** or another renderer for lighting/rendering, if available.
-- **Blender, Godot, Unity, or Unreal** for scene assembly, animation playback, game logic, and playable builds.
-
-Sculta is primarily a modeling/geometry engine; it does not by itself replace a full animation suite or game engine. The skill checks available tools and reports missing backends instead of pretending they ran.
+Sculta is primarily a geometry/modeling engine; it is not by itself a complete animation studio or game engine. BigFish must report missing execution tools honestly and must not pretend that a planned task was executed.
 
 ## Licensing
 
-This repository's MIT license covers only original files in this repository. Sculta is a separate upstream project licensed GPL-3.0-or-later. Other companion engines and dependencies retain their own licenses.
+This repository's MIT license covers only original files in this repository. Sculta and other external tools retain their own licenses and attribution requirements.
