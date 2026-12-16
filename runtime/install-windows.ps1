@@ -1,7 +1,10 @@
 [CmdletBinding()]
-param([string]$InstallRoot = "D:\BigFish", [switch]$SkipBuild)
+param([string]$InstallRoot = "D:\BigFish", [string]$DshHome = "", [switch]$SkipBuild)
 $ErrorActionPreference = "Stop"
 $enginesRoot = Join-Path $InstallRoot "engines"
+if ([string]::IsNullOrWhiteSpace($DshHome)) {
+    $DshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $HOME ".dsh" }
+}
 function Require-Command([string]$Name, [string]$Hint) {
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name is required. $Hint" }
 }
@@ -39,18 +42,42 @@ foreach ($repo in $repos) {
     }
 }
 $skillRoot = Join-Path $InstallRoot "skill"
-New-Item -ItemType Directory -Force -Path $skillRoot | Out-Null
+$dshSkillRoot = Join-Path $DshHome "skills\bigfish-sculta-skill"
+New-Item -ItemType Directory -Force -Path $skillRoot,$dshSkillRoot | Out-Null
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$startScript = Join-Path $skillRoot "start-bigfish.ps1"
 Copy-Item (Join-Path $repoRoot "SKILL.md") (Join-Path $skillRoot "SKILL.md") -Force
-Copy-Item (Join-Path $PSScriptRoot "start-bigfish.ps1") (Join-Path $skillRoot "start-bigfish.ps1") -Force
-@{
-    name="bigfish"
-    command="powershell.exe"
-    args=@("-NoProfile","-ExecutionPolicy","Bypass","-File",(Join-Path $skillRoot "start-bigfish.ps1"))
-} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $skillRoot "mcp-server.json")
-Write-Host "BigFish runtime install stage completed."
+Copy-Item (Join-Path $repoRoot "SKILL.md") (Join-Path $dshSkillRoot "SKILL.md") -Force
+Copy-Item (Join-Path $PSScriptRoot "start-bigfish.ps1") $startScript -Force
+Copy-Item (Join-Path $PSScriptRoot "start-bigfish.ps1") (Join-Path $dshSkillRoot "start-bigfish.ps1") -Force
+
+# DSH uses the first-party dsh-mcp-client Cordis entry. This patch is a ready-to-merge
+# profile fragment; it is not silently written into the user's active DSH profile.
+$startYaml = $startScript.Replace("'","''")
+$cwdYaml = $skillRoot.Replace("'","''")
+$patch = @"
+- id: mcp-bigfish
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: bigfish
+    transport: stdio
+    command: powershell.exe
+    args:
+      - -NoProfile
+      - -ExecutionPolicy
+      - Bypass
+      - -File
+      - '$startYaml'
+    cwd: '$cwdYaml'
+    startupTimeoutMs: 30000
+    toolCallTimeoutMs: 60000
+"@
+Set-Content -Path (Join-Path $skillRoot "dsh-mcp.patch.yml") -Value $patch -Encoding UTF8
+Copy-Item (Join-Path $skillRoot "dsh-mcp.patch.yml") (Join-Path $dshSkillRoot "dsh-mcp.patch.yml") -Force
+
+Write-Host "BigFish runtime installation stage completed."
 Write-Host "Engines: $enginesRoot"
-Write-Host "Skill: $(Join-Path $skillRoot 'SKILL.md')"
-Write-Host "MCP launch descriptor: $(Join-Path $skillRoot 'mcp-server.json')"
-Write-Host "DSH-specific config is pending verification against the actual DSH core runtime."
+Write-Host "DSH Skill: $(Join-Path $dshSkillRoot 'SKILL.md')"
+Write-Host "DSH MCP profile patch (merge into active profile): $(Join-Path $skillRoot 'dsh-mcp.patch.yml')"
+Write-Host "MCP gateway launcher: $startScript"
 Write-Host "GPU text/image-to-3D model weights are not installed by this script."
