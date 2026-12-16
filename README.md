@@ -1,63 +1,58 @@
 # BigFish Sculta Skill
 
-An open-source AI agent skill for creating, editing, inspecting, validating, previewing, and exporting 3D models with the [Sculta](https://github.com/wrong-nebula/sculta) engine.
+**BigFish is a DSH-installable AI skill package.** Install it into DSH and the assistant gains specialized workflows for 3D modeling, animation-ready asset production, and game-development planning—usable from the normal DSH chat dialog through the LLM provider/API already configured in DSH.
 
-> This repository is an integration skill and original documentation. It is not the Sculta engine, not a fork, and does not bundle upstream engine source code.
+This is not just a standalone Sculta tutorial and it is not the Sculta engine itself. It is a DSH plugin package that exposes BigFish skill instructions to the model through a callable DSH tool.
 
-## What it helps an AI agent do
+## What you can ask BigFish in DSH
 
-- Turn natural-language requirements into named-part Sculta-Pipe modeling scripts.
-- Work with primitives, booleans, bevels, shells, lofts, sweeps, patterns, and assemblies where supported by the installed engine version.
-- Inspect and lint geometry; check dimensions, clearances, manifoldness, and boolean warnings.
-- Render previews and create technical blueprints.
-- Export supported formats such as GLB, STEP, 3MF, STL, OBJ, SVG, and PNG, subject to upstream version capabilities.
-- Connect through Sculta's documented MCP server.
+- “Create a low-poly fantasy village with modular houses, trees, and props.”
+- “Model a detailed sci-fi prop and export it as GLB.”
+- “Create a stylized character and prepare it for rigging.”
+- “Plan a walk cycle and prepare the character/animation handoff.”
+- “Build a 3D platformer prototype plan with levels, assets, camera, physics, and UI.”
+- “Create and validate a set of game-ready environment assets.”
 
-## Repository contents
+## How it works
 
-- [SKILL.md](SKILL.md) — the agent skill entrypoint and operating instructions.
-- [docs/USAGE.md](docs/USAGE.md) — setup, MCP configuration, and usage workflow.
+1. DSH loads this package as a plugin.
+2. The plugin registers `bigfish_sculta_skill_guide`.
+3. For a 3D/animation/game request, the model can call that tool to load BigFish production instructions.
+4. The LLM provider/model already configured in DSH reasons over the request and instructions.
+5. Connected Sculta CLI/MCP and animation/game-engine tools perform the actual work.
 
-## Quick start
+The package does **not** replace DSH's API configuration. It uses whichever LLM provider/model is already configured in DSH. It does not contain API keys.
 
-1. Install Sculta by following the [official agent setup guide](https://github.com/wrong-nebula/sculta/blob/main/docs/agent-setup.md).
-2. Add this repository's `SKILL.md` to an AI agent that supports Agent Skills.
-3. Ask the agent to check `sculta --version` and `sculta spec` before generating a model.
-4. Provide dimensions, units, intended use, and desired output format.
-5. Require strict evaluation and geometry inspection before delivery.
+## Install into DSH
 
-### MCP
+The repository is structured as an npm package for DSH's plugin loader.
 
-The upstream project documents this stdio MCP configuration:
+After the package is published to npm, the intended install command is:
 
-```json
-{
-  "mcpServers": {
-    "sculta": {
-      "command": "npx",
-      "args": ["-y", "-p", "sculta-3d", "sculta-mcp"]
-    }
-  }
-}
+```bash
+dsh plugin --profile web add @sususgh/bigfish-sculta-skill
 ```
 
-See the upstream [MCP/API reference](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/apis.md) and adapt the configuration to your MCP host.
+For local development from a cloned repository:
 
-## Compatibility and safety
+```bash
+npm install
+dsh plugin --profile web add .
+```
 
-- Designed for AI-agent workflows on Windows, Linux, and macOS where the upstream Sculta CLI or MCP server is available.
-- Exact commands, flags, and file-format support depend on the installed Sculta version. The skill instructs agents to inspect local help and documentation rather than invent flags.
-- Remote installation scripts execute downloaded code. Review them before running in security-sensitive environments.
-- A successful export is not proof of manufacturing readiness. Verify dimensions, tolerances, wall thicknesses, clearances, mesh integrity, and downstream CAD/slicer compatibility.
+Then reload the DSH plugin profile and verify that `bigfish_sculta_skill_guide` is registered. **The npm package must be published before the registry install command works.** A GitHub repository existing by itself does not make the npm package installable.
 
-## Licensing and attribution
+## Execution requirements
 
-This repository's MIT license applies only to original files in this repository. The upstream [Sculta engine](https://github.com/wrong-nebula/sculta) is licensed under GPL-3.0-or-later; its license and notices remain in force for the engine and its derivatives. This project does not relicense Sculta or claim ownership of upstream code.
+BigFish skill instructions are available through the DSH plugin tool. Real asset generation requires execution backends:
+- **Sculta** for procedural 3D geometry, inspection, and supported exports.
+- **BoneDry** or another compatible tool for rigging/animation, if available.
+- **Hullyeah** for mesh conditioning/collision workflows, if available.
+- **Jolteon** or another renderer for lighting/rendering, if available.
+- **Blender, Godot, Unity, or Unreal** for scene assembly, animation playback, game logic, and playable builds.
 
-## Links
+Sculta is primarily a modeling/geometry engine; it does not by itself replace a full animation suite or game engine. The skill checks available tools and reports missing backends instead of pretending they ran.
 
-- [Sculta upstream repository](https://github.com/wrong-nebula/sculta)
-- [Official setup guide](https://github.com/wrong-nebula/sculta/blob/main/docs/agent-setup.md)
-- [Sculta language and formats](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/language-and-formats.md)
-- [Sculta CLI reference](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/cli.md)
-- [Usage guide](docs/USAGE.md)
+## Licensing
+
+This repository's MIT license covers only original files in this repository. Sculta is a separate upstream project licensed GPL-3.0-or-later. Other companion engines and dependencies retain their own licenses.
