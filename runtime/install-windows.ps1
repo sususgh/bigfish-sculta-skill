@@ -49,7 +49,6 @@ $startScript = Join-Path $skillRoot "start-bigfish.ps1"
 Copy-Item (Join-Path $repoRoot "SKILL.md") (Join-Path $skillRoot "SKILL.md") -Force
 Copy-Item (Join-Path $repoRoot "SKILL.md") (Join-Path $dshSkillRoot "SKILL.md") -Force
 Copy-Item (Join-Path $PSScriptRoot "start-bigfish.ps1") $startScript -Force
-Copy-Item (Join-Path $PSScriptRoot "start-bigfish.ps1") (Join-Path $dshSkillRoot "start-bigfish.ps1") -Force
 
 # DSH uses the first-party dsh-mcp-client Cordis entry. This patch is a ready-to-merge
 # profile fragment; it is not silently written into the user's active DSH profile.
@@ -73,7 +72,6 @@ $patch = @"
     toolCallTimeoutMs: 60000
 "@
 Set-Content -Path (Join-Path $skillRoot "dsh-mcp.patch.yml") -Value $patch -Encoding UTF8
-Copy-Item (Join-Path $skillRoot "dsh-mcp.patch.yml") (Join-Path $dshSkillRoot "dsh-mcp.patch.yml") -Force
 
 Write-Host "BigFish runtime installation stage completed."
 Write-Host "Engines: $enginesRoot"
