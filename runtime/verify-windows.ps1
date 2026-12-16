@@ -22,11 +22,14 @@ Write-Host "PASS: DSH Skill installed at $skillFile"
 $patchFile = Join-Path $InstallRoot "skill\dsh-mcp.patch.yml"
 if (-not (Test-Path $patchFile)) { throw "DSH MCP profile patch missing: $patchFile" }
 Write-Host "PASS: DSH MCP profile patch exists at $patchFile"
+$binaryDirs = @("sculta","hullyeah","bonedry","jolteon") | ForEach-Object { Join-Path $enginesRoot ($_ + "\target\release") }
+$env:STACK_REPOS = $enginesRoot
+$env:PATH = (($binaryDirs -join ";") + ";" + $env:PATH)
 $planner = Join-Path $enginesRoot "sculta\examples\goal-planner"
 Push-Location $planner
 try {
     & python -m unittest discover -s . -v
     if ($LASTEXITCODE -ne 0) { throw "Upstream goal-planner unit tests failed." }
 } finally { Pop-Location }
-Write-Host "PASS: binary presence and upstream planner tests."
+Write-Host "PASS: binary presence, DSH Skill install, and native goal-planner end-to-end tests."
 Write-Host "This does not prove a GPU text/image-to-3D backend is installed."
