@@ -1,64 +1,83 @@
 # BigFish Skill — Installation and Usage
 
-BigFish is a portable AI skill package. It is **not** a DSH plugin and must not be installed with `dsh plugin add`.
+BigFish is a GitHub-downloadable Skill plus an optional executable multi-engine MCP runtime. It is not a DSH plugin and must not be installed with npm or dsh plugin add.
 
-## Download from GitHub
+## Download
 
-Repository:
-`https://github.com/sususgh/bigfish-sculta-skill`
+Repository: https://github.com/sususgh/bigfish-sculta-skill
 
-Direct ZIP:
-`https://github.com/sususgh/bigfish-sculta-skill/archive/refs/heads/main.zip`
+ZIP: https://github.com/sususgh/bigfish-sculta-skill/archive/refs/heads/main.zip
 
-1. Download the ZIP from the direct link or use GitHub's **Code → Download ZIP**.
-2. Extract it.
-3. Locate `SKILL.md`.
-4. Copy the skill folder into the AI host's documented skills directory.
-5. Refresh/reload skills in that host.
+## Install the executable Windows runtime
 
-### DSH default installation directory
+Requirements: Windows 10/11 x64, Git for Windows, Rust stable (cargo), Python 3.10+, and network access to clone the engine repositories and download Rust dependencies.
 
-DSH's default global skills directory is `~/.dsh/skills/` (Windows: `%USERPROFILE%\\.dsh\\skills\\`). Install BigFish as:
-
-```text
-<DSH_HOME>/skills/bigfish-sculta-skill/SKILL.md
-```
-
-On Windows PowerShell, this command downloads the current GitHub main-branch archive and installs the skill file:
+From the extracted repository in PowerShell:
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $HOME '.dsh' }
-$skillDir = Join-Path $dshHome 'skills/bigfish-sculta'
-$zip = Join-Path $env:TEMP 'bigfish-sculta-main.zip'
-$extract = Join-Path $env:TEMP 'bigfish-sculta-main'
-Invoke-WebRequest 'https://github.com/sususgh/bigfish-sculta-skill/archive/refs/heads/main.zip' -OutFile $zip
-if (Test-Path $extract) { Remove-Item $extract -Recurse -Force }
-Expand-Archive $zip -DestinationPath $extract -Force
-New-Item -ItemType Directory -Path $skillDir -Force | Out-Null
-Copy-Item (Join-Path $extract 'bigfish-sculta-skill-main/SKILL.md') (Join-Path $skillDir 'SKILL.md') -Force
-Remove-Item $zip -Force
-Remove-Item $extract -Recurse -Force
-Write-Host "BigFish installed to $skillDir"
+Set-ExecutionPolicy -Scope Process Bypass
+.\runtime\install-windows.ps1 -InstallRoot D:\BigFish
 ```
 
-After installation, reload DSH or start a new session. Confirm the skill appears in DSH's skill list. Do not use `dsh plugin add` for BigFish.
+This clones Sculta, Hullyeah, BoneDry and Jolteon into D:\BigFish\engines, builds their MCP/CLI binaries, and copies SKILL.md into D:\BigFish\skill. It does not install GPU AI model weights.
+
+Verify the installation:
+
+```powershell
+.\runtime\verify-windows.ps1 -InstallRoot D:\BigFish
+```
+
+Start the MCP gateway manually:
+
+```powershell
+.\runtime\start-bigfish.ps1 -InstallRoot D:\BigFish
+```
+
+The gateway exposes the upstream cross-engine goal planner as an MCP tool named achieve. It can plan named outputs and dispatch calls to Sculta, Hullyeah, BoneDry and Jolteon.
+
+## Connect to DSH
+
+The exact DSH core repository and its skill/MCP loading contract are not yet confirmed. Do not assume a skills directory or claim DSH auto-discovery works until the actual DSH runtime is identified and tested.
+
+Generic MCP launch configuration (for MCP-compatible hosts):
+
+```json
+{
+  "mcpServers": {
+    "bigfish": {
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "D:\\BigFish\\skill\\start-bigfish.ps1"
+      ]
+    }
+  }
+}
+```
+
+After connecting, verify the host lists the BigFish achieve tool and call achieve with a small Sculta geometry task. A Skill file being present is not proof that the MCP server is connected.
 
 ## Use it
 
-After the host has loaded the skill, ask in normal chat:
-- “用 BigFish 给我建一个低多边形奇幻村庄。”
-- “制作一个可用于游戏的角色模型，并准备骨骼动画。”
-- “创建一个 3D 平台游戏原型。”
-- “检查这个模型的网格质量并导出 GLB。”
+In a host that has loaded the Skill and connected the MCP gateway, ask in normal chat:
+- “用大肥鱼生成一个低多边形奇幻村庄模型。”
+- “检查这个 GLB 网格，修复法线并生成 UV 和碰撞体。”
+- “给这个角色准备骨骼和一段走路动画。”
+- “为这个模型制作灯光并渲染预览。”
 
-## Execution backends
+## Capability boundaries
 
-- Sculta: procedural geometry, inspection, validation, supported exports.
-- Blender or compatible rigging tools: skeletons, weights, animation.
-- Godot, Unity, or Unreal: scene assembly, gameplay, physics, runtime testing, playable builds.
+- Sculta: procedural geometry, inspection and export.
+- Hullyeah: mesh conditioning, UV/texture baking and collision assets.
+- BoneDry: rigging and animation.
+- Jolteon: lighting and rendering.
+- TRELLIS.2 and Step1X-3D: optional AI image/text-to-3D backends; not installed by the current native runtime installer.
+- Game-engine scene assembly and playable builds require a separate Godot/Unity/Unreal integration.
 
-A skill provides instructions; it does not replace these execution tools. Report which steps actually ran.
+The runtime verification script checks executable presence and upstream planner tests. End-to-end acceptance still requires a real achieve request and inspection of the resulting files and receipts.
 
 ## API configuration
 
