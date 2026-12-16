@@ -33,6 +33,36 @@ Sculta 是大肥鱼的核心几何/程序化建模基础。先检查 Sculta 的�
 
 这些是可选开源集成方向，不代表已随技能包捆绑、安装或通过兼容性测试。根据任务和机器环境选择最合适的后端；不得为了堆项目而安装不必要的依赖。
 
+## 2.1 可执行引擎调度：BigFish MCP Gateway
+
+当宿主工具列表中出现 BigFish 网关的 `achieve` 工具时，必须优先使用它执行真实的多引擎任务，不要只输出脚本建议。
+
+- 先调用 `achieve({"catalog":"planner"})` 获取当前 planner 示例和能力目录。
+- 对复杂任务先用 `achieve({"goals":[...],"products":{...},"plan_only":true})` 预览依赖图；确认计划合理后，再提交相同请求并移除 `plan_only`。
+- 每个 product 必须指定实际引擎（sculta、hullyeah、bonedry、jolteon；只有运行时明确提供时才使用 rootcause），并提供 `code` 或 `calls` 二者之一。
+- 用 `${goal}` 或 `${goal:slot}` 将上游产物传给下游引擎。让 planner 自动安排依赖顺序，不要假设某个引擎已运行。
+- 对几何模型优先使用 Sculta；对网格修复/UV/烘焙/碰撞体使用 Hullyeah；对骨骼/运动/动画使用 BoneDry；对灯光和渲染使用 Jolteon。
+- 检查响应中的 `ran`、`products`、文件路径、SHA-256 收据和验证字段。只有返回了实际产物且检查通过，才能报告成功。
+- 用户只要模型时不要擅自创建动画/渲染；只请求任务真正需要的 goals。
+- 如果 `achieve` 不存在，说明 MCP 网关未连接；不要假装工具可用，也不要退化成“已完成”。
+
+最小几何任务示例（这是程序化几何，不是图像生成模型）：
+
+```json
+{
+  "goals": ["model"],
+  "products": {
+    "model": {
+      "engine": "sculta",
+      "code": "part = box(1, 1, 1)",
+      "output": "model.glb"
+    }
+  }
+}
+```
+
+图像/文本到 3D 的深度生成模型（如 TRELLIS.2、Step1X-3D）是另一类 AI 推理后端，不能冒充成上述四个原生几何/资产处理引擎。必须先部署并确认其 API/命令接口，再把它注册为可执行 producer。
+
 ## 3. 工作流 A：AI 生成 3D 模型
 
 输入可以是自然语言、单张参考图、多视图参考图或现有模型。
