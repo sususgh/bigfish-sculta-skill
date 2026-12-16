@@ -1,6 +1,6 @@
 # 大肥鱼（BigFish）— AI 3D 创作技能包
 
-**大肥鱼是一个可从 GitHub 直接下载、安装的 AI 3D 创作 Skill 技能包。** 仓库名固定为 `bigfish-sculta-skill`，技能标识为 `bigfish-sculta`。它不是 DSH 插件，也不是单独的 3D 软件。
+**大肥鱼是一个可从 GitHub 直接下载、安装的 AI 3D 创作 Skill 技能包。** 仓库名固定为 `bigfish-sculta-skill`，技能标识为 `bigfish-sculta-skill`。它不是 DSH 插件，也不是单独的 3D 软件。
 
 ## 项目定位
 
@@ -44,7 +44,7 @@
 git clone https://github.com/sususgh/bigfish-sculta-skill.git bigfish-sculta
 ```
 
-安装后，技能目录中应直接包含 `SKILL.md`。刷新/重启 DSH 的技能加载器，并确认 `bigfish-sculta` 已被识别。**不要使用 npm 安装或 `dsh plugin add`，这不是插件包。**
+安装后，技能目录中应直接包含 `SKILL.md`。刷新/重启 DSH 的技能加载器，并确认 `bigfish-sculta-skill` 已被识别。**不要使用 npm 安装或 `dsh plugin add`，这不是插件包。**
 
 ## 运行条件与诚实边界
 
