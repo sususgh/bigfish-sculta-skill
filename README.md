@@ -28,6 +28,19 @@
 
 项目列表是可选集成方向，不代表这些引擎已全部安装或已经完成互操作测试。集成前必须核实代码、模型权重、数据集和插件各自的许可证、硬件要求、接口及可用性；不能仅凭“开源”二字就假定所有权重都允许任意商用。
 
+## 可执行多引擎运行时
+
+仓库现在提供 Windows 运行时安装器与 MCP 启动器，调用 Sculta 上游维护的跨引擎 Goal Planner：
+
+- Sculta：核心程序化几何；
+- Hullyeah：网格修复、UV/贴图烘焙和碰撞资产；
+- BoneDry：骨骼、运动与动画；
+- Jolteon：灯光和渲染。
+
+安装脚本位于 `runtime/`，会克隆并编译上述四个上游项目，随后启动统一的 MCP `achieve` 调度入口。具体步骤见 [运行时安装说明](runtime/README.md)。
+
+注意：这是真正的原生引擎调度层，但仍不等于所有 AI 生成功能已经齐备。TRELLIS.2 / Step1X-3D 等图像/文本到 3D 模型权重尚未由安装器部署；Godot 游戏运行时也尚未接入。我们已核对 DeepSeek Harness 上游文档：它支持 `SKILL.md` 目录技能、`%DSH_HOME%\\skills` 用户技能根，以及官方 `@deepseek-ai/dsh-mcp-client` stdio 配置。安装器会把技能放进 DSH 用户技能目录，并生成 MCP profile patch；仍需把 patch 合并进你正在使用的 DSH profile，之后才能完成宿主侧联通测试。
+
 ## 从 GitHub 直接安装
 
 仓库地址：
