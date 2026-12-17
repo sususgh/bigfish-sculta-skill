@@ -59,6 +59,26 @@ The `bigfish` server provides orchestration and smoke-test tools. The `sculta` s
 - `pbr_backend_probe`: call a configured texture backend health URL. Set `BIGFISH_PBR_HEALTH_URL`.
 - `artifact_list`: list files created under the configured workspace.
 
+## Connect the TRELLIS.2 GPU service
+
+A reference implementation is provided in `backends/trellis2-service`. It exposes image-to-3D and mesh-texturing endpoints using Microsoft's upstream TRELLIS.2 pipelines. Deploy it on a separate Linux/NVIDIA host that meets the upstream 24 GiB VRAM requirement.
+
+Set these MCP server environment variables:
+
+```text
+BIGFISH_AI3D_URL=http://GPU-HOST:8091
+BIGFISH_AI3D_HEALTH_URL=http://GPU-HOST:8091/health
+BIGFISH_AI3D_TOKEN=<bearer-token>
+
+BIGFISH_PBR_URL=http://GPU-HOST:8091
+BIGFISH_PBR_HEALTH_URL=http://GPU-HOST:8091/health
+BIGFISH_PBR_TOKEN=<bearer-token>
+```
+
+The backend service requires the same bearer token via `BIGFISH_BACKEND_TOKEN`. Use a trusted LAN/VPN or TLS reverse proxy. Do not expose the inference service publicly without transport security and access controls.
+
+The remote generation tools accept only files already inside `BIGFISH_WORKSPACE`; returned GLB files are checked for the binary glTF signature and written back into that workspace.
+
 ## Safety and truthfulness
 
 - All generated paths are confined to `BIGFISH_WORKSPACE`.
