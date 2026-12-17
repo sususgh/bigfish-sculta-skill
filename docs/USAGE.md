@@ -59,6 +59,18 @@ After DSH has loaded the Skill, describe the task naturally:
 - “给角色创建骨骼、权重和行走动画。”
 - “创建一个 Godot 3D 游戏原型并运行测试。”
 
+## Build the BigFish MCP Runtime (Windows)
+
+From the repository root, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1 -Workspace "D:\BigFish-Workspace"
+```
+
+The script installs the Node dependencies and compiles the MCP server. It prints a DSH MCP configuration entry; merge that entry into the existing DSH configuration rather than replacing other servers. Then add the separate Sculta MCP entry shown in [runtime/README.md](../runtime/README.md).
+
+After DSH reloads its MCP configuration, call `bigfish_status`. Run `sculta_smoke_test` and `blender_pipeline_test` separately to verify actual output files. Do not mark AI 3D or AI PBR as connected based only on a health probe.
+
 ## Real execution backends
 
 ### Sculta — core geometry
