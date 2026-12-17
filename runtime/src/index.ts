@@ -42,7 +42,10 @@ async function probeHealth(urlValue: string | undefined, label: string) {
   try { url = new URL(urlValue); } catch { return { state: "configuration-error", detail: "Health URL is not a valid URL." }; }
   if (!["http:", "https:"].includes(url.protocol)) return { state: "configuration-error", detail: "Only HTTP(S) health URLs are supported." };
   try {
-    const response = await fetch(url, { method: "GET", signal: AbortSignal.timeout(8000) });
+    const token = label === "BIGFISH_AI3D" ? process.env.BIGFISH_AI3D_TOKEN : process.env.BIGFISH_PBR_TOKEN;
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const response = await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(8000) });
     const body = (await response.text()).slice(0, 500);
     return { state: response.ok ? "reachable" : "unhealthy", status: response.status, response_excerpt: body };
   } catch (error) {
@@ -245,6 +248,119 @@ server.tool(
   "Check whether a configured PBR texture backend health endpoint is reachable. This does not run texture inference.",
   {},
   async () => toolText(await probeHealth(process.env.BIGFISH_PBR_HEALTH_URL, "BIGFISH_PBR"))
+);
+
+async function postGlb(
+  endpointPath: string,
+  fields: Array<{ name: string; filePath: string }>,
+  baseUrlValue: string | undefined,
+  token: string | undefined,
+  outputFile: string
+) {
+  if (!baseUrlValue) throw new Error("Remote TRELLIS.2 API URL is not configured.");
+  if (!token) throw new Error("Backend bearer token is not configured.");
+  const baseUrl = new URL(baseUrlValue);
+  if (!["http:", "https:"].includes(baseUrl.protocol)) throw new Error("Only HTTP(S) backend URLs are supported.");
+  baseUrl.pathname = baseUrl.pathname.replace(/\\/+$/, "") + "/";
+  const endpoint = new URL(endpointPath.replace(/^\\/+/, ""), baseUrl);
+  const form = new FormData();
+  for (const field of fields) {
+    const filePath = withinWorkspace(field.filePath);
+    const info = await stat(filePath);
+    if (!info.isFile() || info.size === 0) throw new Error(`Input file is missing or empty: ${field.filePath}`);
+    const bytes = await readFile(filePath);
+    const extension = path.extname(filePath).toLowerCase();
+    const mime = extension === ".png" ? "image/png" :
+      extension === ".jpg" || extension === ".jpeg" ? "image/jpeg" :
+      extension === ".webp" ? "image/webp" :
+      extension === ".ply" ? "application/octet-stream" :
+      extension === ".obj" ? "text/plain" : "application/octet-stream";
+    form.append(field.name, new Blob([bytes], { type: mime }), path.basename(filePath));
+  }
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+    signal: AbortSignal.timeout(900_000)
+  });
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 2000);
+    throw new Error(`TRELLIS.2 backend returned HTTP ${response.status}: ${detail}`);
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length < 100 || bytes.subarray(0, 4).toString("ascii") !== "glTF") {
+    throw new Error("Remote backend response is not a valid binary GLB.");
+  }
+  await mkdir(path.dirname(outputFile), { recursive: true });
+  await writeFile(outputFile, bytes);
+  return { bytes: bytes.length };
+}
+
+server.tool(
+  "ai3d_image_to_3d",
+  "Send a reference image to the configured remote TRELLIS.2 GPU backend and save the generated 3D GLB inside the BigFish workspace.",
+  {
+    image_path: z.string().min(1),
+    output_name: z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/).default("trellis2-image-to-3d")
+  },
+  async ({ image_path, output_name }) => {
+    const imagePath = withinWorkspace(image_path);
+    const ext = path.extname(imagePath).toLowerCase();
+    if (![".png", ".jpg", ".jpeg", ".webp"].includes(ext)) throw new Error("Image must be PNG, JPG, JPEG or WEBP.");
+    const outputDir = withinWorkspace(output_name);
+    const outputFile = path.join(outputDir, "generated.glb");
+    const result = await postGlb(
+      "v1/image-to-3d",
+      [{ name: "image", filePath: image_path }],
+      process.env.BIGFISH_AI3D_URL,
+      process.env.BIGFISH_AI3D_TOKEN,
+      outputFile
+    );
+    return toolText({
+      state: "artifact-verified",
+      backend: "TRELLIS.2 remote GPU service",
+      mode: "image-to-3d",
+      source: image_path,
+      artifact: path.relative(workspaceRoot, outputFile),
+      bytes: result.bytes,
+      note: "The service returned a binary GLB. This is a real image-to-3D inference artifact; inspect it in Blender or a GLB viewer for visual quality."
+    });
+  }
+);
+
+server.tool(
+  "pbr_mesh_texturing",
+  "Send an existing PLY/OBJ mesh and reference image to the configured remote TRELLIS.2 texturing pipeline and save the PBR GLB.",
+  {
+    mesh_path: z.string().min(1),
+    image_path: z.string().min(1),
+    output_name: z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/).default("trellis2-pbr-texture")
+  },
+  async ({ mesh_path, image_path, output_name }) => {
+    const meshExt = path.extname(mesh_path).toLowerCase();
+    const imageExt = path.extname(image_path).toLowerCase();
+    if (![".ply", ".obj"].includes(meshExt)) throw new Error("Mesh input must be PLY or OBJ.");
+    if (![".png", ".jpg", ".jpeg", ".webp"].includes(imageExt)) throw new Error("Reference image must be PNG, JPG, JPEG or WEBP.");
+    const outputDir = withinWorkspace(output_name);
+    const outputFile = path.join(outputDir, "textured.glb");
+    const result = await postGlb(
+      "v1/mesh-texturing",
+      [{ name: "mesh", filePath: mesh_path }, { name: "image", filePath: image_path }],
+      process.env.BIGFISH_PBR_URL,
+      process.env.BIGFISH_PBR_TOKEN,
+      outputFile
+    );
+    return toolText({
+      state: "artifact-verified",
+      backend: "TRELLIS.2 remote GPU service",
+      mode: "mesh-texturing",
+      source_mesh: mesh_path,
+      reference_image: image_path,
+      artifact: path.relative(workspaceRoot, outputFile),
+      bytes: result.bytes,
+      note: "The service returned a binary GLB. Re-open it in Blender and inspect UV seams and PBR channels before production use."
+    });
+  }
 );
 
 server.tool(
