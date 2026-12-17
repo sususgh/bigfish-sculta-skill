@@ -22,8 +22,8 @@ jobs:
       - name: Verify Sculta CLI
         env:
           BIGFISH_SCULTA_SMOKE: "1"
-        run: python -m unittest tests.test_sculta_cli_smoke -v
+        run: python -m unittest discover -s tests -p "test_sculta_cli_smoke.py" -v
       - name: Verify Sculta MCP handshake and tools
         env:
           BIGFISH_SCULTA_MCP_SMOKE: "1"
-        run: python -m unittest tests.test_sculta_mcp_smoke -v
+        run: python -m unittest discover -s tests -p "test_sculta_mcp_smoke.py" -v
