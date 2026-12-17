@@ -140,6 +140,13 @@ server.tool(
 import bpy, os, math
 from mathutils import Quaternion
 
+try:
+    bpy.ops.preferences.addon_enable(module="io_scene_gltf2")
+except Exception as exc:
+    print("GLTF_ADDON_ENABLE_NOTE=" + str(exc))
+if not hasattr(bpy.ops.export_scene, "gltf"):
+    raise RuntimeError("Blender glTF exporter operator is unavailable (io_scene_gltf2).")
+
 out = os.environ["BIGFISH_TEST_DIR"]
 os.makedirs(out, exist_ok=True)
 bpy.ops.object.select_all(action="SELECT")
@@ -231,8 +238,9 @@ print("frames=" + str(scene.frame_end))
     } catch (error) {
       throw new Error(`Blender did not create all expected files. stdout: ${result.stdout.slice(-5000)} stderr: ${result.stderr.slice(-3000)}; detail: ${error instanceof Error ? error.message : String(error)}`);
     }
-    if (glbInfo.size < 100 || baseInfo.size < 20 || roughInfo.size < 20 || !result.stdout.includes("BIGFISH_BLENDER_TEST_OK")) {
-      throw new Error("Blender process completed but one or more expected artifacts or success markers are missing.");
+    const glbHeader = await readFile(glbFile);
+    if (glbInfo.size < 100 || baseInfo.size < 20 || roughInfo.size < 20 || glbHeader.subarray(0, 4).toString("ascii") !== "glTF" || !result.stdout.includes("BIGFISH_BLENDER_TEST_OK")) {
+      throw new Error("Blender process completed but one or more expected artifacts, GLB signature or success markers are missing.");
     }
     return toolText({
       state: "artifact-verified",
