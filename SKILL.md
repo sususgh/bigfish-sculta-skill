@@ -117,12 +117,14 @@ Skill 被加载后，先检查当前会话是否真的提供了相应工具；�
 - `sculta_smoke_test`：通过官方 Sculta CLI 执行真实几何 smoke test，并验证 GLB 文件。
 - `blender_status`：检查 Blender 是否安装及版本。
 - `blender_pipeline_test`：运行 UV、Base Color/Roughness 贴图、简单骨架、关键帧动画和 GLB 导出测试。
-- `ai3d_backend_probe` / `pbr_backend_probe`：只检查配置的 HTTP 健康端点是否可达，不代表完成模型推理。
+- `ai3d_backend_probe` / `pbr_backend_probe`：检查配置的远程后端健康状态。
+- `ai3d_image_to_3d`：将工作区中的参考图发送给 TRELLIS.2 GPU 服务，接收并验证真实 GLB。
+- `pbr_mesh_texturing`：将工作区中的 PLY/OBJ 网格和参考图发送给 TRELLIS.2 纹理管线，接收并验证 PBR GLB。
 - `artifact_list`：列出 BigFish 工作区内实际存在的产物。
 
 BigFish Runtime 与 Sculta MCP 是两个独立 MCP server：前者负责统一诊断、Blender 测试和后端适配，后者提供原生几何建模工具。两者都配置后，DSH 才具备预期的完整工作流。
 
-**关键边界：** Blender 测试生成的程序化纹理/关键帧只能证明基础生产管线可运行，不等于 AI 自动生成纹理或 AI 动作。AI 3D 与 AI PBR 必须配置真实推理后端，并完成实际输入、推理、导出和产物验证后，才能标记为已接通。
+**关键边界：** Blender 测试生成的程序化纹理/关键帧只能证明基础生产管线可运行，不等于 AI 自动生成纹理或 AI 动作。AI 3D 与 AI PBR 现在有 TRELLIS.2 远程 GPU 服务适配器，但只有在 GPU 服务部署成功、健康检查通过，并分别完成真实图片生成和网格纹理任务后，才能标记为已接通。
 
 ### 多引擎调度
 
