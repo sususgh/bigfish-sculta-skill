@@ -49,7 +49,7 @@ jobs:
       - name: Call BigFish MCP and run real Sculta geometry test
         working-directory: runtime
         env:
-          BIGFISH_WORKSPACE: ${{ github.workspace }}\\.bigfish-ci-workspace
+          BIGFISH_WORKSPACE: ${{ github.workspace }}/.bigfish-ci-workspace
         run: node scripts/test-mcp.mjs
 
       - name: Upload Sculta MCP test artifact
