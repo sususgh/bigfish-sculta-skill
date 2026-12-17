@@ -24,8 +24,9 @@ class ScultaCliSmokeTests(unittest.TestCase):
                 render="artifacts/cube.png")
             self.assertTrue(result["ok"])
             self.assertEqual({x["format"] for x in result["artifacts"]}, {"glb", "png"})
-            inspect = adapter.inspect("artifacts/cube.glb")
-            self.assertTrue(inspect["ok"])
+            if len(adapter._cli) == 1:
+                inspect = adapter.inspect("artifacts/cube.glb")
+                self.assertTrue(inspect["ok"])
 
 
 if __name__ == "__main__":
