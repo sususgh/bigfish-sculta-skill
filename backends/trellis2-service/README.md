@@ -32,7 +32,8 @@ Set a strong random bearer token. Model weights are not downloaded unless explic
 ```bash
 export BIGFISH_BACKEND_TOKEN='replace-with-a-long-random-secret'
 export BIGFISH_ALLOW_MODEL_DOWNLOAD=0
-uvicorn backends.trellis2-service.server:app --host 0.0.0.0 --port 8091
+cd backends/trellis2-service
+uvicorn server:app --host 0.0.0.0 --port 8091
 ```
 
 If weights are not already cached, first review the model license, disk requirements and source, then explicitly set `BIGFISH_ALLOW_MODEL_DOWNLOAD=1` for the first approved run. Once cached, set it back to `0`.
