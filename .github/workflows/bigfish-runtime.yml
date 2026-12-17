@@ -1,0 +1,109 @@
+name: BigFish Runtime Validation
+
+on:
+  pull_request:
+    paths:
+      - "runtime/**"
+      - "backends/**"
+      - "scripts/install-runtime.ps1"
+      - ".github/workflows/bigfish-runtime.yml"
+  push:
+    branches:
+      - main
+      - feat/executable-runtime-v1
+    paths:
+      - "runtime/**"
+      - "backends/**"
+      - "scripts/install-runtime.ps1"
+      - ".github/workflows/bigfish-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build-and-sculta-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: runtime/package.json
+
+      - name: Install runtime dependencies
+        working-directory: runtime
+        run: npm install
+
+      - name: Audit production and development dependencies
+        working-directory: runtime
+        run: npm audit --audit-level=high
+
+      - name: Compile BigFish MCP Runtime
+        working-directory: runtime
+        run: npm run build
+
+      - name: Call BigFish MCP and run real Sculta geometry test
+        working-directory: runtime
+        env:
+          BIGFISH_WORKSPACE: ${{ github.workspace }}/.bigfish-ci-workspace
+        run: node scripts/test-mcp.mjs
+
+      - name: Upload Sculta MCP test artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bigfish-sculta-mcp-smoke
+          path: .bigfish-ci-workspace/
+          if-no-files-found: ignore
+
+  ubuntu-blender-mcp-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate TRELLIS backend Python syntax
+        run: python -m py_compile backends/trellis2-service/server.py backends/trellis-text-service/server.py
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Install runtime dependencies
+        working-directory: runtime
+        run: npm install
+
+      - name: Audit npm dependencies
+        working-directory: runtime
+        run: npm audit --audit-level=high
+
+      - name: Compile BigFish MCP Runtime
+        working-directory: runtime
+        run: npm run build
+
+      - name: Call BigFish MCP and run Blender UV/PBR/rig/animation test
+        working-directory: runtime
+        env:
+          BIGFISH_WORKSPACE: ${{ github.workspace }}/.bigfish-ci-workspace
+        run: node scripts/test-mcp.mjs --blender
+
+      - name: Upload Blender MCP test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bigfish-blender-mcp-smoke
+          path: .bigfish-ci-workspace/
+          if-no-files-found: ignore

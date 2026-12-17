@@ -30,6 +30,14 @@
 
 ## 从 GitHub 直接安装
 
+Windows 10/11 可使用仓库内的 PowerShell 安装脚本：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\scripts\\install.ps1 -Scope User
+```
+
+安装目录、项目级安装和 DSH 实际识别验证请查看 [DSH 原生集成说明](docs/DSH_INTEGRATION.md)。本地文件检查命令见 `scripts/verify-install.ps1`。
+
 仓库地址：
 
 `https://github.com/sususgh/bigfish-sculta-skill`
@@ -51,6 +59,16 @@ git clone https://github.com/sususgh/bigfish-sculta-skill.git bigfish-sculta
 技能包提供 AI 工作流、任务规划和工具选择能力；实际生成需要安装并连接相应开源后端。模型权重可能很大，首次下载前应显示体积、许可证和硬件需求并取得用户同意。
 
 大肥鱼必须明确区分：计划、生成源文件、实际导出、验证通过、在目标软件中运行测试。没有执行的步骤不得谎称完成。
+
+## 可执行运行时（开发中）
+
+仓库新增了本地 BigFish MCP Runtime：可诊断后端、执行 Sculta CLI 几何测试、运行 Blender UV/PBR/骨架/动画导出测试，并探测可配置的 AI 3D/PBR 服务。安装说明见 [Runtime README](runtime/README.md)，Windows 构建脚本为 `scripts/install-runtime.ps1`。
+
+注意：Runtime 代码目前仍处于开发分支，尚未在用户的 Windows 10 电脑或 DSH 会话中完成构建、安装和端到端验收；AI 3D 与 AI PBR 推理后端也尚未接通。
+
+## 工程实施路线
+
+大肥鱼的可执行运行时按阶段建设，包含 Sculta MCP、Blender、AI 3D 生成、PBR 纹理、Godot 游戏交付和端到端验收。当前完成状态与每阶段验收条件见 [实施路线图](docs/IMPLEMENTATION_ROADMAP.md)。
 
 ## 许可证
 
