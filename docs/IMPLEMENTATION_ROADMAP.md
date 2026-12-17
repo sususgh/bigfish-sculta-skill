@@ -49,7 +49,7 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 - AI 3D/PBR 健康端点探测（仅连通性，不代表模型推理）；
 - Windows GitHub Actions：运行 TypeScript 构建和真实 Sculta CLI GLB smoke test。
 
-**状态边界：** 代码已提交到 PR #2；Windows GitHub Actions 已通过运行时编译、依赖高危漏洞审计和 Sculta CLI strict GLB smoke test（GLB 1,452 bytes，WT=ok、NM=0）；后续 MCP 工具端到端和 Blender 测试仍在执行。未在用户电脑执行，也未完成 DSH 实际聊天调用。AI 3D 与 AI PBR 推理后端仍未接通。
+**状态边界：** 代码已提交到 PR #2；Windows GitHub Actions 已通过运行时编译、npm 高危漏洞审计，并由 MCP 测试客户端调用 BigFish MCP 的 `sculta_smoke_test`，真实执行 Sculta CLI strict 几何生成并验证 GLB；早期 CLI 运行日志记录 GLB 1,452 bytes、WT=ok、NM=0。Windows MCP 调用作业已通过；Blender Linux 作业仍在执行。未在用户电脑执行，也未完成 DSH 实际聊天调用。AI 3D 与 AI PBR 推理后端仍未接通。
 
 ## 分阶段验收
 
@@ -64,7 +64,7 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 ### Phase 1 — Sculta 可执行后端
 - [x] 编写官方 npm/WASM CLI smoke test 调用逻辑（CI 待通过）；\n- [x] 在 Windows CI 中确认实际 GLB 导出通过（Sculta CLI strict smoke test，GLB 1,452 bytes，WT=ok、NM=0）；\n- [ ] 在用户 Windows 10 环境执行并确认实际 GLB 导出通过。
 - [ ] 启动 Sculta MCP server。
-- [ ] DSH 中出现并可调用 `eval`、`inspect`、`tx`、`export`。
+- [ ] DSH 中出现并可调用原生 Sculta MCP 的 `eval`、`inspect`、`tx`、`export`；\n- [x] Windows CI MCP 测试客户端成功调用 BigFish `sculta_smoke_test` 并得到 GLB 产物。
 - [ ] 执行严格几何 smoke test。
 - [ ] 生成非空 GLB、PNG 预览和 SVG 蓝图。
 - [ ] 检查退出码、几何 lint、文件大小和产物可打开性。
