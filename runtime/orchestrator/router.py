@@ -19,6 +19,8 @@ class TaskRouter:
                 raise RoutingError("Unknown backend: " + preferred_backend)
             if capability not in record.capabilities:
                 raise RoutingError("Backend %s does not support %s" % (preferred_backend, capability))
+            if not record.installed or record.health != "ok":
+                raise RoutingError("Backend %s is not installed and healthy" % preferred_backend)
             return record
         candidates = self.registry.find(capability)
         ready = [r for r in candidates if r.installed and r.health in {"ok", "unknown"}]
@@ -33,3 +35,10 @@ class TaskRouter:
 
     def route_blender(self, capability: str = "blender.model.create") -> BackendRecord:
         return self.route(capability, "blender.controller")
+
+    def route_task(self, task: dict) -> BackendRecord:
+        """Route a typed task using its declared capability; never infer shell commands."""
+        if not isinstance(task, dict) or not isinstance(task.get("capability"), str):
+            raise RoutingError("Task must provide a string capability")
+        preferred = task.get("preferred_backend")
+        return self.route(task["capability"], preferred)
