@@ -209,16 +209,28 @@ bpy.ops.object.select_all(action="DESELECT")
 mesh_obj.select_set(True)
 arm.select_set(True)
 bpy.context.view_layer.objects.active = arm
-bpy.ops.export_scene.gltf(filepath=os.path.join(out, "animated_pbr_test.glb"), export_format="GLB", export_animations=True, export_skins=True, export_materials="EXPORT")
+export_result = bpy.ops.export_scene.gltf(filepath=os.path.join(out, "animated_pbr_test.glb"), export_format="GLB", export_animations=True, export_skins=True, export_materials="EXPORT")
+print("BIGFISH_GLTF_EXPORT_RESULT=" + str(export_result))
+if "FINISHED" not in export_result:
+    raise RuntimeError("glTF exporter did not finish: " + str(export_result))
+if not os.path.exists(os.path.join(out, "animated_pbr_test.glb")):
+    raise RuntimeError("glTF exporter reported success but the GLB file is missing")
 print("BIGFISH_BLENDER_TEST_OK")
 print("objects=" + str(len(scene.objects)))
 print("frames=" + str(scene.frame_end))
 `;
     await writeFile(scriptFile, script, "utf8");
     const result = await run(blender.command, ["-b", "--python", scriptFile], outputDir, { BIGFISH_TEST_DIR: outputDir });
-    const glbInfo = await stat(glbFile);
-    const baseInfo = await stat(path.join(outputDir, "base_color.png"));
-    const roughInfo = await stat(path.join(outputDir, "roughness.png"));
+    let glbInfo;
+    let baseInfo;
+    let roughInfo;
+    try {
+      glbInfo = await stat(glbFile);
+      baseInfo = await stat(path.join(outputDir, "base_color.png"));
+      roughInfo = await stat(path.join(outputDir, "roughness.png"));
+    } catch (error) {
+      throw new Error(`Blender did not create all expected files. stdout: ${result.stdout.slice(-5000)} stderr: ${result.stderr.slice(-3000)}; detail: ${error instanceof Error ? error.message : String(error)}`);
+    }
     if (glbInfo.size < 100 || baseInfo.size < 20 || roughInfo.size < 20 || !result.stdout.includes("BIGFISH_BLENDER_TEST_OK")) {
       throw new Error("Blender process completed but one or more expected artifacts or success markers are missing.");
     }
