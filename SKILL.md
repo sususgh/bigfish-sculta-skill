@@ -24,7 +24,8 @@ Sculta 是大肥鱼的核心几何/程序化建模基础。先检查 Sculta 的�
 
 不要把 Sculta 描述成一个已经具备所有 AI 图生 3D、PBR 贴图、自动骨骼动画和游戏运行能力的全能软件。需要其他能力时，选择并编排独立开源项目：
 
-- **TRELLIS.2**（https://github.com/microsoft/TRELLIS.2）：候选图像到 3D 生成后端；部署前核对模型权重许可、显存和环境要求。
+- **TRELLIS（v1）**（https://github.com/microsoft/TRELLIS）：直接自然语言文本到 3D 的候选后端，官方提供 text-base/large/xlarge 模型和 `TrellisTextTo3DPipeline`；文本模型的细节和创造性可能弱于图像条件模型。
+- **TRELLIS.2**（https://github.com/microsoft/TRELLIS.2）：图像到 3D 以及网格 PBR 纹理后端；适用于用户上传图片，或先由图像生成模型制作概念图的路线。
 - **Step1X-3D**（https://github.com/stepfun-ai/Step1X-3D）：候选几何与纹理生成框架；核对代码、权重和数据许可。
 - **SUPRA-Tex**（https://github.com/Supra-3D/SUPRA-Tex）：候选图像对齐纹理和 PBR 材质生成能力。
 - **StableGen**（https://github.com/sakalond/StableGen）：候选 Blender/ComfyUI 纹理生成和模型工作流。
@@ -38,13 +39,16 @@ Sculta 是大肥鱼的核心几何/程序化建模基础。先检查 Sculta 的�
 输入可以是自然语言、单张参考图、多视图参考图或现有模型。
 
 1. 解析对象类别、风格、尺寸、比例、视角、目标用途和面数预算。
-2. 判断采用 Sculta 程序化建模，还是图像/文本到 3D 模型后端。
-3. 检查可用后端；优先复用已经安装的工具和模型权重。
-4. 生成基础网格或 Sculta 源文件。
-5. 用 Sculta/Blender 等可用工具进行几何检查、清理、重拓扑或减面。
-6. 生成或整理 UV、材质槽、命名、原点和比例。
-7. 导出实际支持的格式，例如 GLB/GLTF、OBJ、STL、FBX；导出前核实目标后端支持。
-8. 对产物做检查并报告问题。
+2. 识别输入入口：聊天文字提示词，或用户上传的参考图片/多视图图片。
+3. 聊天文字输入时，优先检查 TRELLIS text-conditioned 后端；若用户更重视细节与视觉一致性，可先通过可用的文本到图像服务生成概念图，再调用 TRELLIS.2 图像到 3D。
+4. 图片输入时，调用 TRELLIS.2 图像到 3D，必要时使用多视图或图片预处理。
+5. 判断是否采用 Sculta 程序化建模，或将 AI 网格交给 Sculta/Blender 做几何整理。
+6. 检查可用后端；优先复用已经安装的工具和模型权重。
+7. 生成基础网格或 Sculta 源文件。
+8. 用 Sculta/Blender 等可用工具进行几何检查、清理、重拓扑或减面。
+9. 生成或整理 UV、材质槽、命名、原点和比例。
+10. 导出实际支持的格式，例如 GLB/GLTF、OBJ、STL、FBX；导出前核实目标后端支持。
+11. 对产物做检查并报告问题。
 
 ## 4. 工作流 B：AI 生成 3D 贴图与材质
 
@@ -117,6 +121,8 @@ Skill 被加载后，先检查当前会话是否真的提供了相应工具；�
 - `sculta_smoke_test`：通过官方 Sculta CLI 执行真实几何 smoke test，并验证 GLB 文件。
 - `blender_status`：检查 Blender 是否安装及版本。
 - `blender_pipeline_test`：运行 UV、Base Color/Roughness 贴图、简单骨架、关键帧动画和 GLB 导出测试。
+- `text3d_backend_probe`：检查 TRELLIS 直接文本到 3D 服务健康状态。
+- `ai3d_text_to_3d`：把聊天中的自然语言提示词直接发送给 TRELLIS text-conditioned GPU 服务，接收并验证 GLB。
 - `ai3d_backend_probe` / `pbr_backend_probe`：检查配置的远程后端健康状态。
 - `ai3d_image_to_3d`：将工作区中的参考图发送给 TRELLIS.2 GPU 服务，接收并验证真实 GLB。
 - `pbr_mesh_texturing`：将工作区中的 PLY/OBJ 网格和参考图发送给 TRELLIS.2 纹理管线，接收并验证 PBR GLB。
