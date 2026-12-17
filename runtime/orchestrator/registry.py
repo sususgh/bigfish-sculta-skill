@@ -35,6 +35,32 @@ class BackendRegistry:
         return [r for r in self._records.values()
                 if capability in r.capabilities and (route is None or r.route == route)]
 
+    def update_status(self, backend_id: str, installed: bool, health: str) -> None:
+        record = self._records.get(backend_id)
+        if record is None:
+            raise KeyError("Unknown backend: " + backend_id)
+        record.installed = bool(installed)
+        record.health = health if health in {"ok", "degraded", "error", "unknown"} else "unknown"
+
+    def register_sculta_adapter(self, adapter) -> BackendRecord:
+        record = BackendRecord(
+            id="sculta.geometry", display_name="Sculta Geometry Engine", route="A",
+            capabilities=adapter.describe_capabilities()["tasks"],
+            source_repository=adapter.upstream, version=adapter.config.package_version,
+            code_license="GPL-3.0",
+            attribution="Sculta upstream contributors; BigFish adapter is independent.",
+            installed=False, health="unknown",
+            metadata={"integration": "CLI + stdio MCP", "weights": None})
+        try:
+            health = adapter.health_check()
+            record.installed = bool(health.get("ok"))
+            record.health = "ok" if record.installed else "error"
+            record.version = health.get("version", record.version)
+        except Exception as exc:
+            record.metadata["health_error"] = str(exc)
+        self.register(record)
+        return record
+
     def to_dict(self) -> Dict[str, dict]:
         return {key: asdict(value) for key, value in self._records.items()}
 
