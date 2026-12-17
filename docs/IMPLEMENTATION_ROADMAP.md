@@ -35,12 +35,19 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 | 模块 | 首选职责 | 当前状态 |
 |---|---|---|
 | Sculta | 核心几何建模、几何查询、严格检查、导出 | 上游已提供 CLI 与 MCP；尚未在用户机器安装/联通 |
-| TRELLIS.2 / Step1X-3D | AI 图像/文本到 3D | 候选后端；需审查硬件、权重许可和接口 |
+| TRELLIS | 聊天文字直接到 3D | 已新增远程服务与 Runtime 工具；CI/真实推理待验收 |\n| TRELLIS.2 | 图片到 3D 与 PBR 网格纹理 | 已新增远程服务与 Runtime 工具；CI/真实推理待验收 |\n| Step1X-3D | 图像到 3D 与纹理生成 | 备选后端；需审查硬件、权重许可和接口 |
 | SUPRA-Tex / StableGen | 纹理与 PBR 材质工作流 | 候选后端；需逐项部署验证 |
 | Blender | UV、网格清理、绑定、权重、动画、烘焙和转换 | 尚未部署/联通 |
 | Godot | 场景、物理、游戏逻辑、运行与导出 | 尚未部署/联通 |
 
 ## 当前工程实现（开发分支）
+新增聊天文字到 3D 的直接生成路径（代码已提交，待 CI 与真实推理验收）：
+- `backends/trellis-text-service/server.py`：基于 Microsoft TRELLIS 官方 `TrellisTextTo3DPipeline` 的文本条件生成服务。
+- Runtime 新增 `ai3d_text_to_3d` 和 `text3d_backend_probe`，聊天提示词可直接生成 GLB。
+- 默认使用 `microsoft/TRELLIS-text-base`，可配置 large/xlarge；权重下载默认关闭。
+- 官方 TRELLIS 同时提供文本和图片条件模型，但上游明确建议优先图像条件模型以获得更好的细节与创造性；图片入口继续使用 TRELLIS.2，聊天入口支持直接文字生成。
+- TRELLIS v1 官方说明 Linux + NVIDIA GPU，通用最低显存约 16 GiB；具体模型规格需单独验证。文字服务需要独立 GPU 主机，不能在当前 16 GB 系统内存的 Windows 电脑上直接推断可运行。
+
 新增 AI 3D/PBR 远程推理适配（代码已提交，未部署）：
 - `backends/trellis2-service/server.py`：基于 TRELLIS.2 官方 image-to-3D 与 mesh-texturing pipeline 的 FastAPI 服务。
 - `ai3d_image_to_3d`：向 GPU 服务上传参考图，接收 GLB 并验证 glTF 二进制签名。
@@ -86,8 +93,8 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 ### Phase 3 — AI 生成后端
 - [ ] 审查 TRELLIS.2、Step1X-3D 的代码与模型权重许可。
 - [ ] 探测 GPU/VRAM、驱动、CUDA、磁盘和内存要求。
-- [x] 选定 TRELLIS.2 作为首个统一图像到 3D/PBR 候选后端，并实现远程服务与 Runtime 适配器；\n- [ ] 在符合 24 GiB VRAM 的 Linux GPU 主机部署服务并完成真实推理。
-- [ ] 完成一张输入图到 3D 网格的真实推理测试（当前仅有健康端点探测代码）。
+- [x] 选定 TRELLIS.2 作为首个统一图像到 3D/PBR 候选后端，并实现远程服务与 Runtime 适配器；\n- [ ] 在符合 24 GiB VRAM 的 Linux GPU 主机部署 TRELLIS.2 图片生成服务并完成真实推理。\n- [ ] 在符合 TRELLIS 官方要求的 Linux GPU 主机部署 TRELLIS 文本服务并完成真实提示词推理。
+- [ ] 完成一张输入图到 3D 网格的真实推理测试。\n- [ ] 完成一条聊天文字提示词到 3D 网格的真实推理测试。
 - [ ] 记录模型版本、参数、输入、耗时、输出和许可证。
 
 ### Phase 4 — PBR 纹理后端
