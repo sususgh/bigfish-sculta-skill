@@ -44,7 +44,7 @@ class ScultaAdapter:
     def _resolve_cli(self) -> List[str]:
         if self.config.executable:
             candidate = str(Path(self.config.executable).expanduser())
-            found = candidate if Path(candidate).exists() else shutil.which(candidate)
+            found = str(Path(candidate).resolve()) if Path(candidate).exists() else shutil.which(candidate)
             if not found:
                 raise ScultaError("Configured Sculta executable was not found: " + candidate)
             return [found]
@@ -54,7 +54,7 @@ class ScultaAdapter:
         if self.config.use_npm_fallback:
             npm = shutil.which(self.config.npm_command)
             if npm:
-                return [npm, "-y", "sculta-3d"]
+                return [npm, "-y", "sculta-3d@" + self.config.package_version]
         raise ScultaError("Sculta CLI not found. Install the native binary or Node.js + npx.")
 
     def _workspace_path(self, value) -> Path:
@@ -182,7 +182,8 @@ class ScultaAdapter:
         """Build a stdio MCP config restricted to the configured workspace."""
         root = str(self.config.workspace)
         if self.config.mcp_executable:
-            command = str(Path(self.config.mcp_executable).expanduser())
+            raw_command = str(Path(self.config.mcp_executable).expanduser())
+            command = str(Path(raw_command).resolve()) if Path(raw_command).exists() else raw_command
             if not Path(command).exists() and not shutil.which(command):
                 raise ScultaError("Configured Sculta MCP executable was not found: " + command)
             args = ["--root", root]
@@ -191,7 +192,7 @@ class ScultaAdapter:
             if not npm:
                 raise ScultaError("npx is required for npm MCP server fallback")
             command = npm
-            args = ["-y", "-p", "sculta-3d", "sculta-mcp", "--root", root]
+            args = ["-y", "-p", "sculta-3d@" + self.config.package_version, "sculta-mcp", "--root", root]
         return {"command": command, "args": args}
 
     def registry_record(self) -> Dict[str, Any]:
