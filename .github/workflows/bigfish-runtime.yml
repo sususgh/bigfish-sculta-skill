@@ -72,6 +72,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Validate TRELLIS.2 service Python syntax
+        run: python -m py_compile backends/trellis2-service/server.py
+
       - name: Install Blender
         run: |
           sudo apt-get update
