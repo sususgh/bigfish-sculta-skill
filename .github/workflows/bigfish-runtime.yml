@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "runtime/**"
+      - "backends/**"
       - "scripts/install-runtime.ps1"
       - ".github/workflows/bigfish-runtime.yml"
   push:
@@ -72,8 +73,8 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate TRELLIS.2 service Python syntax
-        run: python -m py_compile backends/trellis2-service/server.py
+      - name: Validate TRELLIS backend Python syntax
+        run: python -m py_compile backends/trellis2-service/server.py backends/trellis-text-service/server.py
 
       - name: Install Blender
         run: |
