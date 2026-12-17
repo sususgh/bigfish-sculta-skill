@@ -38,6 +38,10 @@ jobs:
         working-directory: runtime
         run: npm install
 
+      - name: Audit production and development dependencies
+        working-directory: runtime
+        run: npm audit --audit-level=high
+
       - name: Compile BigFish MCP Runtime
         working-directory: runtime
         run: npm run build
