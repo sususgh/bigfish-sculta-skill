@@ -46,21 +46,59 @@ jobs:
         working-directory: runtime
         run: npm run build
 
-      - name: Run real Sculta CLI geometry smoke test
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force artifacts | Out-Null
-          Set-Content -Path artifacts/part.sculta -Value 'part = box(2, 2, 1)' -Encoding utf8
-          npx.cmd -y sculta-3d eval --strict --out artifacts/part.glb artifacts/part.sculta
-          if (-not (Test-Path artifacts/part.glb -PathType Leaf)) { throw 'Sculta did not create artifacts/part.glb' }
-          $size = (Get-Item artifacts/part.glb).Length
-          if ($size -lt 100) { throw "Sculta GLB is unexpectedly small: $size bytes" }
-          Write-Host "Sculta GLB verified: $size bytes"
+      - name: Call BigFish MCP and run real Sculta geometry test
+        working-directory: runtime
+        env:
+          BIGFISH_WORKSPACE: ${{ github.workspace }}\\.bigfish-ci-workspace
+        run: node scripts/test-mcp.mjs
 
-      - name: Upload Sculta test artifact
+      - name: Upload Sculta MCP test artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: bigfish-sculta-smoke
-          path: artifacts/
+          name: bigfish-sculta-mcp-smoke
+          path: .bigfish-ci-workspace/
+          if-no-files-found: ignore
+
+  ubuntu-blender-mcp-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Install runtime dependencies
+        working-directory: runtime
+        run: npm install
+
+      - name: Audit npm dependencies
+        working-directory: runtime
+        run: npm audit --audit-level=high
+
+      - name: Compile BigFish MCP Runtime
+        working-directory: runtime
+        run: npm run build
+
+      - name: Call BigFish MCP and run Blender UV/PBR/rig/animation test
+        working-directory: runtime
+        env:
+          BIGFISH_WORKSPACE: ${{ github.workspace }}/.bigfish-ci-workspace
+        run: node scripts/test-mcp.mjs --blender
+
+      - name: Upload Blender MCP test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bigfish-blender-mcp-smoke
+          path: .bigfish-ci-workspace/
           if-no-files-found: ignore
