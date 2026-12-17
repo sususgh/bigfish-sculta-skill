@@ -1,6 +1,6 @@
 import json
 import unittest
-from unittest.mock import patch, Mock
+from unittest.mock import patch, MagicMock
 
 from runtime.orchestrator import BackendRegistry, BackendRecord, TaskRouter, RoutingError
 
@@ -22,9 +22,7 @@ class RegistryRouterTests(unittest.TestCase):
 
     def test_blender_health_probe_uses_loopback_and_registers_ready_backend(self):
         registry = BackendRegistry()
-        response = Mock()
-        response.__enter__ = Mock(return_value=response)
-        response.__exit__ = Mock(return_value=False)
+        response = MagicMock()
         response.read.return_value = json.dumps({
             "ok": True, "version": "0.1.0"
         }).encode("utf-8")
