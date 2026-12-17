@@ -3,6 +3,7 @@ from __future__ import annotations
 import gc
 import os
 import secrets
+import shutil
 import tempfile
 import threading
 from pathlib import Path
@@ -12,6 +13,7 @@ import torch
 import trimesh
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from PIL import Image
 from huggingface_hub import snapshot_download
 from trellis2.pipelines import Trellis2ImageTo3DPipeline, Trellis2TexturingPipeline
@@ -136,8 +138,9 @@ async def image_to_3d(
     authorization: str = Header(default=""),
 ):
     require_token(authorization)
-    with tempfile.TemporaryDirectory(prefix="bigfish-trellis2-") as temp:
-        root = Path(temp)
+    temp = tempfile.mkdtemp(prefix="bigfish-trellis2-")
+    root = Path(temp)
+    try:
         image_path = root / "input.png"
         await save_upload(image, image_path, {".png", ".jpg", ".jpeg", ".webp"})
         source_image = verify_image(image_path)
@@ -169,13 +172,15 @@ async def image_to_3d(
             raise HTTPException(status_code=500, detail=f"TRELLIS.2 image-to-3D inference failed: {exc}") from exc
         if not output_path.exists() or output_path.stat().st_size < 100:
             raise HTTPException(status_code=500, detail="TRELLIS.2 did not produce a valid GLB artifact.")
-        # FileResponse streams the file, so keep the temp directory alive until response completion.
         return FileResponse(
             path=str(output_path),
             media_type="model/gltf-binary",
             filename="bigfish-generated.glb",
-            background=None,
+            background=BackgroundTask(shutil.rmtree, temp, ignore_errors=True),
         )
+    except Exception:
+        shutil.rmtree(temp, ignore_errors=True)
+        raise
 
 
 @app.post("/v1/mesh-texturing")
@@ -185,8 +190,9 @@ async def mesh_texturing(
     authorization: str = Header(default=""),
 ):
     require_token(authorization)
-    with tempfile.TemporaryDirectory(prefix="bigfish-trellis2-") as temp:
-        root = Path(temp)
+    temp = tempfile.mkdtemp(prefix="bigfish-trellis2-")
+    root = Path(temp)
+    try:
         mesh_path = root / ("input" + Path(mesh.filename or "").suffix.lower())
         image_path = root / "reference.png"
         await save_upload(mesh, mesh_path, {".ply", ".obj"})
@@ -208,5 +214,8 @@ async def mesh_texturing(
             path=str(output_path),
             media_type="model/gltf-binary",
             filename="bigfish-textured.glb",
-            background=None,
+            background=BackgroundTask(shutil.rmtree, temp, ignore_errors=True),
         )
+    except Exception:
+        shutil.rmtree(temp, ignore_errors=True)
+        raise
