@@ -1,0 +1,107 @@
+# BigFish 可执行运行时实施路线图
+
+## 目标
+
+将 BigFish 从纯 Skill 指令包升级为可安装、可被 DSH 识别、可调用真实工具、可调度多个开源 3D 后端的模块化 AI 3D 创作系统。
+
+Skill 本身继续保持轻量；运行时和各引擎按需安装。禁止把“写入工作流说明”标记为“引擎集成完成”。
+
+## 目标架构
+
+```text
+DSH 普通聊天
+    │
+    ▼
+BigFish Skill（意图理解、任务拆分、后端选择、验收规则）
+    │
+    ▼
+BigFish Runtime / Tool Gateway（统一任务 API、能力探测、队列、日志、产物清单）
+    │
+    ├── Sculta Adapter（核心几何、布尔、检查、GLB/OBJ/STL/STEP 等）
+    ├── AI 3D Adapter（文字/图片到 3D；可替换模型后端）
+    ├── Texture Adapter（UV、Base Color、Normal、Roughness、Metallic、AO）
+    ├── Blender Adapter（网格整理、UV、PBR、绑定、权重、动画烘焙）
+    └── Game Engine Adapter（Godot 优先；后续按需求扩展 Unity/Unreal）
+    │
+    ▼
+Artifact Store（源文件、模型、贴图、动画、场景、日志、许可证清单）
+    │
+    ▼
+验证器（格式/网格/贴图/骨骼/动画/场景/运行测试）
+```
+
+## 后端分工
+
+| 模块 | 首选职责 | 当前状态 |
+|---|---|---|
+| Sculta | 核心几何建模、几何查询、严格检查、导出 | 上游已提供 CLI 与 MCP；尚未在用户机器安装/联通 |
+| TRELLIS.2 / Step1X-3D | AI 图像/文本到 3D | 候选后端；需审查硬件、权重许可和接口 |
+| SUPRA-Tex / StableGen | 纹理与 PBR 材质工作流 | 候选后端；需逐项部署验证 |
+| Blender | UV、网格清理、绑定、权重、动画、烘焙和转换 | 尚未部署/联通 |
+| Godot | 场景、物理、游戏逻辑、运行与导出 | 尚未部署/联通 |
+
+## 分阶段验收
+
+### Phase 0 — Skill 安装与识别
+- [x] 仓库中存在标准 `SKILL.md` 和必需 YAML frontmatter。
+- [x] 查阅 DSH 官方 Skill Provider/Consumer 文档。
+- [ ] Windows 用户级安装脚本在干净环境运行成功。
+- [ ] 项目级安装脚本运行成功。
+- [ ] DSH 实际 catalog 中出现 `bigfish-sculta-skill`。
+- [ ] DSH Skill loader 成功加载完整正文。
+
+### Phase 1 — Sculta 可执行后端
+- [ ] 安装 Sculta CLI（优先评估零安装 npm/WASM 路径）。
+- [ ] 启动 Sculta MCP server。
+- [ ] DSH 中出现并可调用 `eval`、`inspect`、`tx`、`export`。
+- [ ] 执行严格几何 smoke test。
+- [ ] 生成非空 GLB、PNG 预览和 SVG 蓝图。
+- [ ] 检查退出码、几何 lint、文件大小和产物可打开性。
+
+### Phase 2 — Blender 生产后端
+- [ ] 探测 Blender 版本与后台执行能力。
+- [ ] 实现可复用的 Blender Python adapter。
+- [ ] 验证导入 GLB、UV 展开、PBR 材质、导出 GLB。
+- [ ] 验证骨架、权重、关键帧和动画烘焙。
+- [ ] 验证导出文件可被重新导入并播放。
+
+### Phase 3 — AI 生成后端
+- [ ] 审查 TRELLIS.2、Step1X-3D 的代码与模型权重许可。
+- [ ] 探测 GPU/VRAM、驱动、CUDA、磁盘和内存要求。
+- [ ] 选定一个最小可运行后端，不在第一阶段堆叠多个大模型。
+- [ ] 完成一张输入图到 3D 网格的真实推理测试。
+- [ ] 记录模型版本、参数、输入、耗时、输出和许可证。
+
+### Phase 4 — PBR 纹理后端
+- [ ] 选择一个能在实际硬件运行的纹理方案。
+- [ ] 完成 UV 与纹理生成。
+- [ ] 生成并验证 Base Color、Normal、Roughness、Metallic 等通道。
+- [ ] 在 Blender 中重新加载材质并检查接缝、UV 拉伸和通道正确性。
+
+### Phase 5 — Godot 游戏交付
+- [ ] 生成标准 Godot 项目模板。
+- [ ] 导入模型、材质、动画和场景。
+- [ ] 生成最小交互玩法。
+- [ ] headless 导入、运行/导出并检查日志。
+- [ ] 至少完成一个可启动的测试项目。
+
+### Phase 6 — 一键安装与回归
+- [ ] Windows 10 安装器和诊断命令。
+- [ ] 后端健康检查、依赖版本锁定、日志和错误恢复。
+- [ ] 离线/低显存降级路径。
+- [ ] 完整端到端验收报告。
+
+## 工程原则
+
+1. **先打通最小闭环：** DSH → BigFish Skill → Sculta MCP → GLB 文件 → 几何检查。
+2. **再接大模型：** 只有在 Sculta 和 Blender 基础链路稳定后才部署大模型权重。
+3. **模块化：** 每个后端都有独立 adapter、能力探测、版本信息和健康检查。
+4. **可替换：** 后端不满足硬件/许可要求时可以替换，不把 BigFish 锁死在单一模型上。
+5. **可审计：** 保存输入、模型/工具版本、命令参数、日志、产物哈希和验证结果。
+6. **许可证透明：** 分别记录代码、权重、插件和资产许可；Sculta 上游声明 GPL-3.0-or-later，不能误写为 MIT。
+7. **不静默安装：** 大型模型权重和系统级依赖安装前显示大小、来源、许可和硬件要求，取得用户同意。
+8. **真实状态：** 每个模块只能标记为 planned、installed、connected、smoke-tested、artifact-verified、runtime-tested 之一，不能跳级。
+
+## 首个可交付里程碑
+
+完成 DSH 能识别 BigFish、能调用 Sculta MCP，并且通过严格 smoke test 导出可打开的 GLB、PNG 和 SVG。该里程碑不依赖大型 AI 3D 权重，可先在轻量环境验证整条调用链。
