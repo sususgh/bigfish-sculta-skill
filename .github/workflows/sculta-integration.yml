@@ -1,0 +1,29 @@
+name: Sculta adapter integration
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/sculta-core-integration]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify Sculta CLI
+        env:
+          BIGFISH_SCULTA_SMOKE: "1"
+        run: python -m unittest tests.test_sculta_cli_smoke -v
+      - name: Verify Sculta MCP handshake and tools
+        env:
+          BIGFISH_SCULTA_MCP_SMOKE: "1"
+        run: python -m unittest tests.test_sculta_mcp_smoke -v
