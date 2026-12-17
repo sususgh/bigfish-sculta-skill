@@ -106,6 +106,8 @@ class ScultaAdapter:
         if not isinstance(pipe, str) or not pipe.strip():
             raise ScultaError("Sculta-Pipe source must be a non-empty string")
         out_path = self._workspace_path(output)
+        if out_path.exists():
+            raise ScultaError("Refusing to overwrite existing output: " + str(out_path))
         out_path.parent.mkdir(parents=True, exist_ok=True)
         args = ["eval", "--json", "--out", str(out_path), "--strict" if strict else "--no-strict"]
         if unit:
@@ -159,6 +161,8 @@ class ScultaAdapter:
         if not 1 <= int(size) <= 2048:
             raise ScultaError("Render size must be between 1 and 2048")
         path = self._workspace_path(output)
+        if path.exists():
+            raise ScultaError("Refusing to overwrite existing output: " + str(path))
         path.parent.mkdir(parents=True, exist_ok=True)
         self._run(["render", "--view", view, "--size", str(int(size)),
                    "--out", str(path), "-"], source=pipe)
@@ -168,6 +172,8 @@ class ScultaAdapter:
 
     def draw(self, pipe: str, output: str = "artifacts/blueprint.svg") -> Dict[str, Any]:
         path = self._workspace_path(output)
+        if path.exists():
+            raise ScultaError("Refusing to overwrite existing output: " + str(path))
         path.parent.mkdir(parents=True, exist_ok=True)
         self._run(["draw", "--out", str(path), "-"], source=pipe)
         if not path.is_file():
