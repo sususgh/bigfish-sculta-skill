@@ -2,13 +2,17 @@ name: Sculta adapter integration
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/blender-controller-mvp]
   push:
     branches: [feat/sculta-core-integration]
 
 jobs:
   python-tests:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
