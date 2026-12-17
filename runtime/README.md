@@ -1,0 +1,69 @@
+# BigFish Runtime (MCP)
+
+The runtime is a local tool gateway. It does not bundle Sculta, Blender, AI model weights, or a game engine.
+
+## Requirements
+
+- Node.js 18+
+- Sculta is launched on demand through `npx -y sculta-3d`.
+- Blender is optional and is detected through `BLENDER_BIN` or PATH.
+- AI 3D/PBR services are optional remote/local HTTP endpoints.
+
+## Install and run
+
+```powershell
+cd runtime
+npm install
+npm run build
+npm start
+```
+
+Register the built server in the DSH MCP configuration (merge this entry; do not overwrite existing servers):
+
+```json
+{
+  "mcpServers": {
+    "bigfish": {
+      "command": "node",
+      "args": ["C:/absolute/path/to/bigfish-sculta-skill/runtime/dist/index.js"],
+      "env": {
+        "BIGFISH_WORKSPACE": "D:/BigFish-Workspace"
+      }
+    }
+  }
+}
+```
+
+Connect Sculta separately using its official MCP server:
+
+```json
+{
+  "mcpServers": {
+    "sculta": {
+      "command": "npx",
+      "args": ["-y", "-p", "sculta-3d", "sculta-mcp"]
+    }
+  }
+}
+```
+
+The `bigfish` server provides orchestration and smoke-test tools. The `sculta` server provides the native geometry tools (`eval`, `inspect`, `tx`, `export`). Both entries are required for the intended DSH workflow.
+
+## Tools exposed
+
+- `bigfish_status`: runtime and configured backend discovery.
+- `sculta_smoke_test`: create a known parametric solid using the official Sculta CLI and verify the exported GLB exists and is non-empty.
+- `blender_status`: discover Blender and report its version.
+- `blender_pipeline_test`: generate a test asset with UVs, base-color and roughness textures, a simple armature and keyframed motion; export GLB and verify the artifact.
+- `ai3d_backend_probe`: call a configured backend health URL. Set `BIGFISH_AI3D_HEALTH_URL`.
+- `pbr_backend_probe`: call a configured texture backend health URL. Set `BIGFISH_PBR_HEALTH_URL`.
+- `artifact_list`: list files created under the configured workspace.
+
+## Safety and truthfulness
+
+- All generated paths are confined to `BIGFISH_WORKSPACE`.
+- Commands have timeouts and bounded output.
+- The runtime never downloads AI model weights.
+- An HTTP health check proves connectivity only; it does not prove that a model can generate an asset.
+- The Blender test proves a procedural PBR/UV/rig/animation/export pipeline, not AI-generated textures or AI-generated motion.
+- AI 3D and AI PBR are marked unavailable until a real backend is configured and an actual inference artifact is verified.
