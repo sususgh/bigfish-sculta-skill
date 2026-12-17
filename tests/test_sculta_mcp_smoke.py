@@ -20,6 +20,11 @@ class ScultaMcpSmokeTests(unittest.TestCase):
                             "clientInfo": {"name": "bigfish-smoke", "version": "0.1"}}},
                 {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
                 {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                 "params": {"name": "eval", "arguments": {
+                     "code": "part = box(1, 1, 1)",
+                     "strict": True,
+                     "out": ["artifacts/mcp-cube.glb"]}}},
             ]
             payload = "".join(json.dumps(x) + "\n" for x in requests)
             proc = subprocess.run(
@@ -30,6 +35,9 @@ class ScultaMcpSmokeTests(unittest.TestCase):
             tool_reply = next(x for x in messages if x.get("id") == 2)
             names = {x["name"] for x in tool_reply["result"]["tools"]}
             self.assertEqual(names, {"eval", "inspect", "tx", "export"})
+            eval_reply = next(x for x in messages if x.get("id") == 3)
+            self.assertFalse(eval_reply["result"].get("isError", False), eval_reply)
+            self.assertTrue((__import__("pathlib").Path(root) / "artifacts" / "mcp-cube.glb").is_file())
 
 
 if __name__ == "__main__":
