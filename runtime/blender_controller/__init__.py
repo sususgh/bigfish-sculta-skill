@@ -22,6 +22,7 @@ _SERVER = None
 _SERVER_THREAD = None
 _STOP = threading.Event()
 _PENDING = {}
+_TOKEN = ""
 
 class BigFishPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
@@ -56,10 +57,8 @@ class _Handler(BaseHTTPRequestHandler):
         self._reply(200, {"ok": True, "service": "bigfish-blender-bridge", "version": "0.1.0"})
 
     def do_POST(self):
-        prefs = bpy.context.preferences.addons[__package__].preferences
-        expected = prefs.token
         supplied = self.headers.get("Authorization", "")
-        if not expected or not secrets.compare_digest(supplied, "Bearer " + expected):
+        if not _TOKEN or not secrets.compare_digest(supplied, "Bearer " + _TOKEN):
             return self._reply(401, {"ok": False, "error": "unauthorized"})
         if self.path != "/command":
             return self._reply(404, {"ok": False, "error": "not_found"})
@@ -133,7 +132,7 @@ class BIGFISH_OT_start(bpy.types.Operator):
     bl_idname = "bigfish_bridge.start"
     bl_label = "Start BigFish Local Bridge"
     def execute(self, context):
-        global _SERVER, _SERVER_THREAD
+        global _SERVER, _SERVER_THREAD, _TOKEN
         if _SERVER:
             self.report({"INFO"}, "Bridge already running")
             return {"FINISHED"}
@@ -141,6 +140,7 @@ class BIGFISH_OT_start(bpy.types.Operator):
         if not prefs.token:
             prefs.token = secrets.token_urlsafe(32)
         try:
+            _TOKEN = prefs.token
             _SERVER = ThreadingHTTPServer(("127.0.0.1", prefs.port), _Handler)
             _SERVER.daemon_threads = True
             _STOP.clear()
@@ -159,12 +159,13 @@ class BIGFISH_OT_stop(bpy.types.Operator):
     bl_idname = "bigfish_bridge.stop"
     bl_label = "Stop BigFish Local Bridge"
     def execute(self, context):
-        global _SERVER, _SERVER_THREAD
+        global _SERVER, _SERVER_THREAD, _TOKEN
         if _SERVER:
             _SERVER.shutdown()
             _SERVER.server_close()
             _SERVER = None
             _SERVER_THREAD = None
+        _TOKEN = ""
         if bpy.app.timers.is_registered(_run_command):
             bpy.app.timers.unregister(_run_command)
         self.report({"INFO"}, "BigFish bridge stopped")
