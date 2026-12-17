@@ -12,7 +12,7 @@ from typing import Literal
 import torch
 import trimesh
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.background import BackgroundTask
 from PIL import Image
 from huggingface_hub import snapshot_download
@@ -121,15 +121,24 @@ def verify_image(path: Path) -> Image.Image:
 
 @app.get("/health")
 def health():
-    return {
+    gpu = gpu_status()
+    try:
+        snapshot_download(repo_id=MODEL_ID, local_files_only=True)
+        weights_cached = True
+    except Exception:
+        weights_cached = False
+    ready = bool(API_TOKEN) and bool(gpu["available"]) and bool(gpu.get("meets_minimum")) and (weights_cached or MODEL_DOWNLOAD_ALLOWED)
+    payload = {
         "service": "bigfish-trellis2",
-        "status": "ready" if API_TOKEN else "configuration-error",
+        "status": "ready" if ready else "not-ready",
         "model": MODEL_ID,
+        "weights_cached": weights_cached,
         "weights_download_allowed": MODEL_DOWNLOAD_ALLOWED,
         "pipeline_loaded": _pipeline_mode,
-        "gpu": gpu_status(),
+        "gpu": gpu,
         "endpoints": ["/v1/image-to-3d", "/v1/mesh-texturing"],
     }
+    return JSONResponse(status_code=200 if ready else 503, content=payload)
 
 
 @app.post("/v1/image-to-3d")
