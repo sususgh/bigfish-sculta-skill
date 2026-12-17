@@ -55,9 +55,27 @@ The `bigfish` server provides orchestration and smoke-test tools. The `sculta` s
 - `sculta_smoke_test`: create a known parametric solid using the official Sculta CLI and verify the exported GLB exists and is non-empty.
 - `blender_status`: discover Blender and report its version.
 - `blender_pipeline_test`: generate a test asset with UVs, base-color and roughness textures, a simple armature and keyframed motion; export GLB and verify the artifact.
-- `ai3d_backend_probe`: call a configured backend health URL. Set `BIGFISH_AI3D_HEALTH_URL`.
-- `pbr_backend_probe`: call a configured texture backend health URL. Set `BIGFISH_PBR_HEALTH_URL`.
+- `text3d_backend_probe`: check the direct TRELLIS text-to-3D backend readiness.
+- `ai3d_text_to_3d`: send a chat prompt to the TRELLIS text-conditioned backend and save a verified GLB.
+- `ai3d_backend_probe`: check the TRELLIS.2 image-to-3D backend health URL.
+- `ai3d_image_to_3d`: send a workspace image to TRELLIS.2 and save a verified GLB.
+- `pbr_backend_probe`: check the TRELLIS.2 PBR texturing backend health URL.
+- `pbr_mesh_texturing`: send a workspace mesh and reference image for PBR texturing.
 - `artifact_list`: list files created under the configured workspace.
+
+## Connect the direct text-to-3D service
+
+A reference implementation is provided in `backends/trellis-text-service`. It uses Microsoft's official TRELLIS text-conditioned pipeline and accepts a natural-language prompt.
+
+Set these MCP server environment variables:
+
+```text
+BIGFISH_TEXT3D_URL=http://GPU-HOST:8092
+BIGFISH_TEXT3D_HEALTH_URL=http://GPU-HOST:8092/health
+BIGFISH_TEXT3D_TOKEN=<bearer-token>
+```
+
+See `backends/trellis-text-service/README.md` for model selection and deployment. The upstream project documents Linux and NVIDIA GPU requirements (16 GiB VRAM general minimum); larger text checkpoints may need more. The text-conditioned model is direct prompt-to-3D, but upstream recommends image-conditioned generation for better detail and creativity. The service defaults to refusing weight downloads.
 
 ## Connect the TRELLIS.2 GPU service
 
