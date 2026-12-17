@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 from unittest.mock import patch, Mock
 
@@ -9,7 +10,7 @@ from runtime.sculta_adapter import ScultaAdapter, ScultaConfig, ScultaError
 class ScultaAdapterTests(unittest.TestCase):
     def make_adapter(self, root):
         return ScultaAdapter(ScultaConfig(
-            workspace=Path(root), executable="/usr/bin/true",
+            workspace=Path(root), executable=sys.executable,
             use_npm_fallback=False))
 
     def test_workspace_rejects_escape(self):
