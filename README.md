@@ -55,3 +55,20 @@ git clone https://github.com/sususgh/bigfish-sculta-skill.git bigfish-sculta
 ## 许可证
 
 本仓库许可证仅覆盖本仓库原创内容。Sculta、TRELLIS.2、Step1X-3D、SUPRA-Tex、StableGen、Blender、Godot 及其模型权重均遵循各自许可证；集成时保留署名、版权声明和许可证要求。
+
+
+## 两条独立的 3D 工作路线
+
+大肥鱼明确提供两种不同能力：
+
+1. **AI 生成 3D**：由可替换的文字/图片到 3D 模型后端直接生成网格和资产。
+2. **AI 控制 Blender**：在用户授权的本机桌面会话中，连接已安装的 Blender，实际操作建模、材质、UV、骨骼、动画、保存和导出。后台 `bpy` 脚本执行与可见桌面 GUI 控制分别报告，不混为一谈。
+
+两条路线共用模型注册中心、统一适配器契约、能力路由、硬件检测、许可证/署名记录、验证和交付系统。Sculta 作为可选的独立几何后端，不替代 Blender。
+
+本次双路线架构与适配器设计见：
+- [双路线架构](docs/DUAL_3D_WORKFLOWS.md)
+- [模型注册中心与适配器契约](docs/MODEL_REGISTRY_AND_ADAPTERS.md)
+- [第三方署名与许可证记录](docs/THIRD_PARTY_NOTICES.md)
+
+**实现状态说明：** 本次提交建立架构与技能规范，不代表 Blender 本地桥接、桌面控制或任何 AI 模型权重已经实现、安装或通过实机测试。
