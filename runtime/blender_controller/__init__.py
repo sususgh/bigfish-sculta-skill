@@ -117,6 +117,8 @@ def _run_command():
                         raise ValueError("path must end in .blend")
                     import os
                     path = os.path.abspath(os.path.expanduser(path))
+                    if os.path.exists(path):
+                        raise ValueError("refusing to overwrite existing file: " + path)
                     os.makedirs(os.path.dirname(path), exist_ok=True)
                     bpy.ops.wm.save_as_mainfile(filepath=path, copy=True)
                     result.update(ok=True, saved_copy=path)
