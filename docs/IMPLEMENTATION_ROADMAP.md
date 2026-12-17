@@ -41,6 +41,13 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 | Godot | 场景、物理、游戏逻辑、运行与导出 | 尚未部署/联通 |
 
 ## 当前工程实现（开发分支）
+新增 AI 3D/PBR 远程推理适配（代码已提交，未部署）：
+- `backends/trellis2-service/server.py`：基于 TRELLIS.2 官方 image-to-3D 与 mesh-texturing pipeline 的 FastAPI 服务。
+- `ai3d_image_to_3d`：向 GPU 服务上传参考图，接收 GLB 并验证 glTF 二进制签名。
+- `pbr_mesh_texturing`：向 GPU 服务上传 PLY/OBJ 网格和参考图，接收 PBR GLB。
+- 需要独立 Linux/NVIDIA GPU 主机，至少 24 GiB VRAM；服务默认不下载模型权重，必须显式允许后才下载。
+- TRELLIS.2 本身同时覆盖图像到 3D 与 PBR 属性生成/网格纹理，可先作为统一 AI 后端，避免第一阶段同时维护多个大型模型。
+
 
 已新增 `runtime/` 本地 MCP 网关与 Windows 安装脚本：
 - 后端状态发现和受限工作区产物列表；
@@ -79,12 +86,12 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 ### Phase 3 — AI 生成后端
 - [ ] 审查 TRELLIS.2、Step1X-3D 的代码与模型权重许可。
 - [ ] 探测 GPU/VRAM、驱动、CUDA、磁盘和内存要求。
-- [ ] 选定一个最小可运行后端，不在第一阶段堆叠多个大模型。
+- [x] 选定 TRELLIS.2 作为首个统一图像到 3D/PBR 候选后端，并实现远程服务与 Runtime 适配器；\n- [ ] 在符合 24 GiB VRAM 的 Linux GPU 主机部署服务并完成真实推理。
 - [ ] 完成一张输入图到 3D 网格的真实推理测试（当前仅有健康端点探测代码）。
 - [ ] 记录模型版本、参数、输入、耗时、输出和许可证。
 
 ### Phase 4 — PBR 纹理后端
-- [ ] 选择一个能在实际硬件运行的纹理方案。
+- [x] 选定 TRELLIS.2 mesh-texturing pipeline 并实现远程 API 适配；\n- [ ] 在 GPU 主机部署并完成真实网格纹理推理。
 - [ ] 完成 UV 与纹理生成。
 - [ ] 生成并验证 Base Color、Normal、Roughness、Metallic 等通道。
 - [ ] 在 Blender 中重新加载材质并检查接缝、UV 拉伸和通道正确性。
