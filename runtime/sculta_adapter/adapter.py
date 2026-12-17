@@ -87,8 +87,9 @@ class ScultaAdapter:
     def describe_capabilities(self) -> Dict[str, Any]:
         return {
             "id": self.backend_id, "kind": "geometry",
-            "tasks": ["geometry.create", "geometry.evaluate", "geometry.inspect",
-                      "geometry.lint", "geometry.render", "geometry.draw", "geometry.export"],
+            "tasks": ["geometry.create", "geometry.evaluate",
+                      "geometry.lint", "geometry.render", "geometry.draw", "geometry.export"] +
+                     (["geometry.inspect"] if len(self._cli) == 1 else []),
             "inputs": ["sculta-pipe"],
             "outputs": [".glb", ".obj", ".stl", ".3mf", ".step", ".svg", ".png"],
             "limitations": ["Not a neural text-to-3D or image-to-3D checkpoint.",
@@ -148,6 +149,8 @@ class ScultaAdapter:
         return {"ok": True, "backend": self.backend_id, "report": report}
 
     def inspect(self, mesh_file: str) -> Dict[str, Any]:
+        if len(self._cli) != 1:
+            raise ScultaError("The npm/WASM CLI does not expose inspect; connect the upstream Sculta MCP server and call its inspect tool, or use the native CLI.")
         path = self._workspace_path(mesh_file)
         if not path.is_file():
             raise ScultaError("Mesh file does not exist: " + str(path))
