@@ -1,0 +1,62 @@
+name: BigFish Runtime Validation
+
+on:
+  pull_request:
+    paths:
+      - "runtime/**"
+      - "scripts/install-runtime.ps1"
+      - ".github/workflows/bigfish-runtime.yml"
+  push:
+    branches:
+      - main
+      - feat/executable-runtime-v1
+    paths:
+      - "runtime/**"
+      - "scripts/install-runtime.ps1"
+      - ".github/workflows/bigfish-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build-and-sculta-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: runtime/package.json
+
+      - name: Install runtime dependencies
+        working-directory: runtime
+        run: npm install
+
+      - name: Compile BigFish MCP Runtime
+        working-directory: runtime
+        run: npm run build
+
+      - name: Run real Sculta CLI geometry smoke test
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Set-Content -Path artifacts/part.sculta -Value 'part = box(2, 2, 1)' -Encoding utf8
+          npx.cmd -y sculta-3d eval --strict --out artifacts/part.glb artifacts/part.sculta
+          if (-not (Test-Path artifacts/part.glb -PathType Leaf)) { throw 'Sculta did not create artifacts/part.glb' }
+          $size = (Get-Item artifacts/part.glb).Length
+          if ($size -lt 100) { throw "Sculta GLB is unexpectedly small: $size bytes" }
+          Write-Host "Sculta GLB verified: $size bytes"
+
+      - name: Upload Sculta test artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bigfish-sculta-smoke
+          path: artifacts/
+          if-no-files-found: ignore
