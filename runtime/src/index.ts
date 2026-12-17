@@ -337,8 +337,8 @@ async function postPromptGlb(
   if (!token) throw new Error("Text-to-3D backend bearer token is not configured.");
   const baseUrl = new URL(baseUrlValue);
   if (!["http:", "https:"].includes(baseUrl.protocol)) throw new Error("Only HTTP(S) backend URLs are supported.");
-  baseUrl.pathname = baseUrl.pathname.replace(/\\/+$/, "") + "/";
-  const endpoint = new URL(endpointPath.replace(/^\\/+/, ""), baseUrl);
+  baseUrl.pathname = baseUrl.pathname.replace(/\/+$/, "") + "/";
+  const endpoint = new URL(endpointPath.replace(/^\/+/, ""), baseUrl);
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
