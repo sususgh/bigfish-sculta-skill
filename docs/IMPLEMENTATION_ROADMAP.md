@@ -40,6 +40,17 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 | Blender | UV、网格清理、绑定、权重、动画、烘焙和转换 | 尚未部署/联通 |
 | Godot | 场景、物理、游戏逻辑、运行与导出 | 尚未部署/联通 |
 
+## 当前工程实现（开发分支）
+
+已新增 `runtime/` 本地 MCP 网关与 Windows 安装脚本：
+- 后端状态发现和受限工作区产物列表；
+- 调用官方 `sculta-3d` CLI 执行几何 smoke test，并验证 GLB 文件；
+- 调用 Blender 后台模式执行 UV、Base Color/Roughness 贴图、单骨骼关键帧动画及 GLB 导出测试；
+- AI 3D/PBR 健康端点探测（仅连通性，不代表模型推理）；
+- Windows GitHub Actions：运行 TypeScript 构建和真实 Sculta CLI GLB smoke test。
+
+**状态边界：** 代码已提交到 PR #2；GitHub Actions 正在运行。当前尚无通过的 CI 结果，未在用户电脑执行，也未完成 DSH MCP 实际调用。AI 3D 与 AI PBR 推理后端仍未接通。
+
 ## 分阶段验收
 
 ### Phase 0 — Skill 安装与识别
@@ -51,7 +62,7 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 - [ ] DSH Skill loader 成功加载完整正文。
 
 ### Phase 1 — Sculta 可执行后端
-- [ ] 安装 Sculta CLI（优先评估零安装 npm/WASM 路径）。
+- [x] 编写官方 npm/WASM CLI smoke test 调用逻辑（CI 待通过）；\n- [ ] 在 Windows CI 中确认实际 GLB 导出通过；\n- [ ] 在用户 Windows 10 环境执行并确认实际 GLB 导出通过。
 - [ ] 启动 Sculta MCP server。
 - [ ] DSH 中出现并可调用 `eval`、`inspect`、`tx`、`export`。
 - [ ] 执行严格几何 smoke test。
@@ -59,7 +70,7 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 - [ ] 检查退出码、几何 lint、文件大小和产物可打开性。
 
 ### Phase 2 — Blender 生产后端
-- [ ] 探测 Blender 版本与后台执行能力。
+- [x] 编写 Blender 版本探测与后台测试逻辑（尚未运行）；\n- [ ] 在 Windows 环境执行 Blender 后台测试并核验 GLB/贴图/动画。
 - [ ] 实现可复用的 Blender Python adapter。
 - [ ] 验证导入 GLB、UV 展开、PBR 材质、导出 GLB。
 - [ ] 验证骨架、权重、关键帧和动画烘焙。
@@ -69,7 +80,7 @@ Artifact Store（源文件、模型、贴图、动画、场景、日志、许可
 - [ ] 审查 TRELLIS.2、Step1X-3D 的代码与模型权重许可。
 - [ ] 探测 GPU/VRAM、驱动、CUDA、磁盘和内存要求。
 - [ ] 选定一个最小可运行后端，不在第一阶段堆叠多个大模型。
-- [ ] 完成一张输入图到 3D 网格的真实推理测试。
+- [ ] 完成一张输入图到 3D 网格的真实推理测试（当前仅有健康端点探测代码）。
 - [ ] 记录模型版本、参数、输入、耗时、输出和许可证。
 
 ### Phase 4 — PBR 纹理后端
