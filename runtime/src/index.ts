@@ -42,7 +42,8 @@ async function probeHealth(urlValue: string | undefined, label: string) {
   try { url = new URL(urlValue); } catch { return { state: "configuration-error", detail: "Health URL is not a valid URL." }; }
   if (!["http:", "https:"].includes(url.protocol)) return { state: "configuration-error", detail: "Only HTTP(S) health URLs are supported." };
   try {
-    const token = label === "BIGFISH_AI3D" ? process.env.BIGFISH_AI3D_TOKEN : process.env.BIGFISH_PBR_TOKEN;
+    const token = label === "BIGFISH_AI3D" ? process.env.BIGFISH_AI3D_TOKEN :
+      label === "BIGFISH_PBR" ? process.env.BIGFISH_PBR_TOKEN : process.env.BIGFISH_TEXT3D_TOKEN;
     const headers: Record<string, string> = {};
     if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(8000) });
@@ -75,6 +76,7 @@ server.tool(
     const blender = await findBlender();
     const ai3d = await probeHealth(process.env.BIGFISH_AI3D_HEALTH_URL, "BIGFISH_AI3D");
     const pbr = await probeHealth(process.env.BIGFISH_PBR_HEALTH_URL, "BIGFISH_PBR");
+    const text3d = await probeHealth(process.env.BIGFISH_TEXT3D_HEALTH_URL, "BIGFISH_TEXT3D");
     return toolText({
       runtime: "available",
       node: process.version,
@@ -84,6 +86,7 @@ server.tool(
       blender,
       ai3d,
       pbr,
+      text3d,
       note: "Health reachability is not proof of successful model inference or artifact generation."
     });
   }
@@ -264,6 +267,13 @@ server.tool(
 );
 
 server.tool(
+  "text3d_backend_probe",
+  "Check whether the configured direct text-to-3D TRELLIS service is ready. This does not run inference.",
+  {},
+  async () => toolText(await probeHealth(process.env.BIGFISH_TEXT3D_HEALTH_URL, "BIGFISH_TEXT3D"))
+);
+
+server.tool(
   "pbr_backend_probe",
   "Check whether a configured PBR texture backend health endpoint is reachable. This does not run texture inference.",
   {},
@@ -315,6 +325,67 @@ async function postGlb(
   await writeFile(outputFile, bytes);
   return { bytes: bytes.length };
 }
+
+async function postPromptGlb(
+  endpointPath: string,
+  prompt: string,
+  baseUrlValue: string | undefined,
+  token: string | undefined,
+  outputFile: string
+) {
+  if (!baseUrlValue) throw new Error("Remote TRELLIS text-to-3D API URL is not configured.");
+  if (!token) throw new Error("Text-to-3D backend bearer token is not configured.");
+  const baseUrl = new URL(baseUrlValue);
+  if (!["http:", "https:"].includes(baseUrl.protocol)) throw new Error("Only HTTP(S) backend URLs are supported.");
+  baseUrl.pathname = baseUrl.pathname.replace(/\\/+$/, "") + "/";
+  const endpoint = new URL(endpointPath.replace(/^\\/+/, ""), baseUrl);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt }),
+    signal: AbortSignal.timeout(900_000)
+  });
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 2000);
+    throw new Error(`TRELLIS text backend returned HTTP ${response.status}: ${detail}`);
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length < 100 || bytes.subarray(0, 4).toString("ascii") !== "glTF") {
+    throw new Error("Remote text backend response is not a valid binary GLB.");
+  }
+  await mkdir(path.dirname(outputFile), { recursive: true });
+  await writeFile(outputFile, bytes);
+  return { bytes: bytes.length };
+}
+
+server.tool(
+  "ai3d_text_to_3d",
+  "Generate a 3D GLB directly from a natural-language prompt using the configured TRELLIS text-conditioned GPU backend.",
+  {
+    prompt: z.string().min(8).max(2000),
+    output_name: z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/).default("trellis-text-to-3d")
+  },
+  async ({ prompt, output_name }) => {
+    const outputDir = withinWorkspace(output_name);
+    const outputFile = path.join(outputDir, "generated.glb");
+    const result = await postPromptGlb(
+      "v1/text-to-3d",
+      prompt,
+      process.env.BIGFISH_TEXT3D_URL,
+      process.env.BIGFISH_TEXT3D_TOKEN,
+      outputFile
+    );
+    return toolText({
+      state: "artifact-verified",
+      backend: "Microsoft TRELLIS text-conditioned remote GPU service",
+      mode: "text-to-3d",
+      prompt,
+      artifact: path.relative(workspaceRoot, outputFile),
+      bytes: result.bytes,
+      note: "The service returned a binary GLB. Open it in Blender or a GLB viewer for visual inspection."
+    });
+  }
+);
 
 server.tool(
   "ai3d_image_to_3d",
