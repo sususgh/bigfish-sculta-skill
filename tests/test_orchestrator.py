@@ -23,6 +23,7 @@ class RegistryRouterTests(unittest.TestCase):
     def test_blender_health_probe_uses_loopback_and_registers_ready_backend(self):
         registry = BackendRegistry()
         response = MagicMock()
+        response.__enter__.return_value = response
         response.read.return_value = json.dumps({
             "ok": True, "version": "0.1.0"
         }).encode("utf-8")
