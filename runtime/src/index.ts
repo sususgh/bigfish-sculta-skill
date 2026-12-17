@@ -261,8 +261,8 @@ async function postGlb(
   if (!token) throw new Error("Backend bearer token is not configured.");
   const baseUrl = new URL(baseUrlValue);
   if (!["http:", "https:"].includes(baseUrl.protocol)) throw new Error("Only HTTP(S) backend URLs are supported.");
-  baseUrl.pathname = baseUrl.pathname.replace(/\\/+$/, "") + "/";
-  const endpoint = new URL(endpointPath.replace(/^\\/+/, ""), baseUrl);
+  baseUrl.pathname = baseUrl.pathname.replace(/\/+$/, "") + "/";
+  const endpoint = new URL(endpointPath.replace(/^\/+/, ""), baseUrl);
   const form = new FormData();
   for (const field of fields) {
     const filePath = withinWorkspace(field.filePath);
