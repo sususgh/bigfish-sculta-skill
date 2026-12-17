@@ -22,6 +22,7 @@ function withinWorkspace(candidate: string): string {
 async function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = {}) {
   const result = await execFileAsync(command, args, {
     cwd,
+    encoding: "utf8",
     env: { ...process.env, ...env },
     timeout: timeoutMs,
     maxBuffer: 2 * 1024 * 1024,
@@ -32,7 +33,7 @@ async function run(command: string, args: string[], cwd: string, env: NodeJS.Pro
 }
 
 function toolText(value: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] };
+  return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) ?? String(value) }] };
 }
 
 async function probeHealth(urlValue: string | undefined, label: string) {
