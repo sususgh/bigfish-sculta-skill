@@ -1,48 +1,48 @@
-# Model Registry and Adapter Contract
+# BigFish Backend Registry and Adapter Contract
 
-Copyright (c) 2026 sususgh — BigFish original architecture and documentation.
+Copyright (c) 2026 sususgh — BigFish original registry, routing and adapter design.
 
-## Registry record
+## Shared backend registry
 
-A registry entry should contain:
-- `id`, `display_name`, `version`, `backend_kind` (`text_to_3d`, `image_to_3d`, `geometry`, `blender_control`, etc.);
-- `provider`, source repository and pinned revision;
-- separate code/checkpoint/dataset/plugin licenses and attribution;
-- supported inputs/outputs and capabilities;
-- runtime command or connection method (never store secrets);
-- hardware requirements (CPU, RAM, GPU, VRAM, disk);
-- install status, health status and compatibility constraints.
+Each record contains:
+- stable ID, display name, route (A or B), backend kind and version;
+- upstream source URL and pinned revision/version;
+- supported capabilities, input/output formats and known limitations;
+- install and health status, runtime command/connection mode;
+- CPU/RAM/GPU/VRAM/disk requirements (unknown is explicit);
+- upstream code license, model-weight license (null for Sculta), author/maintainer attribution;
+- BigFish adapter version and provenance metadata.
 
-Registry metadata is descriptive data, not executable instructions. Never execute a download URL, install command or model-provided script merely because it appears in a registry record.
+Registry records are descriptive data, never executable instructions. Never execute commands or scripts copied from a model card or registry field.
 
-## Adapter interface
+## Core records
 
-A backend adapter should implement:
-- `describe_capabilities()`
-- `health_check()`
-- `estimate_resources(task)`
-- `prepare(task, approval_context)`
-- `execute(task, cancellation_token)`
-- `validate(artifact)`
-- `cleanup(task_id)`
+| ID | Route | Role | License / attribution |
+|---|---|---|---|
+| sculta.geometry | A | Official core procedural geometry engine | Upstream GPL-3.0; wrong-nebula and Sculta contributors |
+| blender.controller | B | User-authorized local Blender control | Blender's own license and Blender Foundation/contributor notices |
 
-Use typed task and artifact manifests. Keep inference adapters separate from desktop-control adapters; a generated GLB is not equivalent to an edited Blender project.
+## Adapter contract
 
-## Blender adapter capability groups
+Adapters should expose:
+- describe_capabilities()
+- health_check()
+- estimate_resources(task) (when meaningful)
+- prepare(task, approval_context)
+- execute(task, cancellation_token)
+- validate(artifact)
+- cleanup(task_id)
 
-1. Discovery: executable path, version, Python API availability.
-2. Scene inspection: objects, collections, active camera, materials, modifiers, armatures, actions.
-3. Modeling: create/edit meshes, transforms, modifiers, geometry operations.
-4. Appearance: UVs, materials, texture assignment and node graphs.
-5. Character: armatures, weights, actions and animation baking.
-6. Delivery: save `.blend`, export supported interchange formats, reopen and validate.
-7. Desktop control: optional UI actions and visual observation, separately permissioned and separately reported.
+The Sculta implementation currently exposes typed operations evaluate, lint, inspect, render, draw, plus mcp_server_config. The upstream MCP server itself provides the authoritative four MCP tools; BigFish does not duplicate their implementation.
 
-## First implementation milestones
+## Routing
 
-- M1: registry schema, capability matching and provenance validation.
-- M2: Sculta adapter contract and Blender executable/version discovery.
-- M3: Blender local bridge with read-only scene inspection.
-- M4: approved deterministic operations (create object, transform, material, save copy).
-- M5: UI observation/control, cancellation, audit log and end-to-end tests.
-- M6: add replaceable AI inference adapters one at a time after license/hardware review.
+- Geometry tasks route to Sculta by default.
+- Blender scene editing and project-save tasks route to Blender Controller.
+- Cross-route tasks can pass verified Sculta exports into Blender.
+- A task is executable only when the chosen backend is installed and healthy.
+- User preference, hardware fit, license policy and operation approval may constrain selection.
+
+## Security
+
+CLI uses argv and shell=False; Sculta-Pipe is sent through stdin; output/input paths are constrained to the configured workspace; process timeouts are bounded. MCP config uses stdio and --root <workspace>. Secrets are never stored in registry metadata.

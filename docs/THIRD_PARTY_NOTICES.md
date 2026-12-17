@@ -1,19 +1,26 @@
 # Third-Party Notices and Attribution
 
-BigFish is an integration project. It does not claim ownership of third-party applications, model architectures, checkpoints, datasets, plugins, or assets.
+BigFish is an integration project and does not claim ownership of third-party engines or applications.
 
-## Blender
+## Sculta — Route A core engine
+
+- Project: https://github.com/wrong-nebula/sculta
+- Upstream: wrong-nebula and the Sculta project contributors.
+- License: GNU General Public License, version 3 (GPL-3.0).
+- Preserve all upstream copyright notices, author/contributor attribution, license text and modification notices required by GPL-3.0.
+- BigFish contribution: independently authored CLI/MCP adapter, registry integration, task routing, workspace policy and artifact reporting. These are BigFish integration contributions, not Sculta upstream code.
+- Model weights: none are required by the Sculta geometry engine; do not invent a checkpoint license entry.
+
+When redistributing Sculta or a covered derivative/combined work, comply with GPL-3.0, including corresponding-source and license-notice requirements that apply to the actual distribution. Do not assume that placing files in separate directories removes copyleft obligations.
+
+## Blender — Route B target application
 
 - Project: https://www.blender.org/
 - Source: https://github.com/blender/blender
-- License: Blender's upstream GNU GPL license (check the exact version and notices for the Blender release being distributed).
-- Attribution: retain Blender Foundation and all upstream copyright/license notices. BigFish does not own Blender.
-- BigFish contribution: independently authored integration adapters, task orchestration, workflow definitions, validation and documentation are attributed to the BigFish project and its contributors, under the applicable BigFish repository license. Review GPL obligations for scripts/add-ons and combined distributions before release.
-
-## Other model backends
-
-TRELLIS.2, Step1X-3D, TripoSR, Sculta and future components must each receive an entry here before distribution or bundling. Record source URL, pinned version/revision, code license, checkpoint license, dataset terms (if applicable), author/copyright holders, modifications and redistribution conditions. Do not assume code and model weights share one license.
+- License: check the exact license and notices for the specific Blender release distributed or integrated.
+- Preserve Blender Foundation and upstream contributor notices. BigFish does not own Blender.
+- BigFish contribution: independently authored local controller and orchestration integration.
 
 ## BigFish original work
 
-Copyright (c) 2026 sususgh for original BigFish-authored code and documentation, subject to the repository LICENSE and any contributor agreements. This notice does not override third-party licenses.
+Copyright (c) 2026 sususgh for original BigFish-authored adapter, registry, router, controller integration and documentation, subject to the BigFish repository license and actual contributor rights. This notice does not override third-party licenses or grant rights in third-party software.
