@@ -20,7 +20,7 @@
 
 | 能力 | 可集成项目 | 角色 |
 |---|---|---|
-| 程序化几何 | [Sculta](https://github.com/wrong-nebula/sculta) | 核心几何建模、检查与导出 |
+| 程序化几何 | [Sculta](https://github.com/sususgh/scultaT) | 核心几何建模、检查与导出 |
 | 图像/文本生成 3D | [TRELLIS.2](https://github.com/microsoft/TRELLIS.2)、[Step1X-3D](https://github.com/stepfun-ai/Step1X-3D) | 生成网格与 3D 资产 |
 | 贴图与 PBR 材质 | [SUPRA-Tex](https://github.com/Supra-3D/SUPRA-Tex)、[StableGen](https://github.com/sakalond/StableGen) | 纹理生成、材质增强与 Blender 工作流 |
 | 角色、骨骼、动画 | [Blender](https://github.com/blender/blender) 及其开源插件/脚本生态 | 清理模型、自动/辅助绑定、动画制作与烘焙 |
@@ -66,3 +66,16 @@ git clone https://github.com/sususgh/bigfish-sculta-skill.git bigfish-sculta
 - 配置和 Windows 安装/连接测试：见 [blender_mcp/README.md](blender_mcp/README.md)。
 
 技能包本身不是远程桌面控制器，也不会因为安装后自动获得 Blender 权限。按上述两部分完成安装并在 DSH 中注册 MCP 后，大肥鱼才会出现 \`blender_*\` 实际操作工具。首版提供健康检查、场景读取、基础几何体创建、材质颜色、变换、重命名和保存；高级雕刻、拓扑、骨骼、动画和渲染工具需要后续逐项实现与验证。
+
+
+## Sculta 独立建模后备引擎（无需 Blender）
+
+新增用户自己的 Sculta 仓库作为第二建模后端：
+
+- 源码仓库：[sususgh/scultaT](https://github.com/sususgh/scultaT)
+- 接入和 Windows 配置：[Sculta fallback 安装与使用说明](sculta_fallback/README.md)
+- 能力：参数化 CAD、布尔几何、齿轮/螺纹/管道/放样、网格检查、PNG 预览，以及 GLB、STEP、3MF、STL、OBJ、SVG 导出。
+
+**后备规则：** Blender 和 Blender 控制桥接可用时，复杂场景、雕刻、角色和动画优先使用 Blender；如果 Blender 不存在或桥接断开，但 Sculta MCP 已连接，大肥鱼就直接根据用户描述生成 Sculta-Pipe 模型、严格检查并导出文件，不应只回复建模教程。
+
+Sculta 是确定性几何引擎，不是 AI 模型。模型设计由大肥鱼完成，Sculta 执行几何构建。npm/WASM 方式需要 Node.js 18+；从用户自己的 Rust 源码构建则需要 Git 与 Rust/Cargo。它不提供 Blender 的有机雕刻、专业角色绑定和复杂动画能力。
