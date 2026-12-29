@@ -156,3 +156,27 @@ Use modifiers non-destructively by default. Before applying a modifier, explain 
 - UVs: call \`blender_uv_smart_project\` for a first-pass UV layout; inspect seams, distortion and packing before production use.
 - Basic rigging: call \`blender_create_basic_rig\` only after selecting the character mesh. Supply explicit bone names, head/tail coordinates and parent relationships. The tool attempts automatic weights but may fail on difficult topology; inspect the result and do not claim a production-ready rig without validation.
 - Pose animation: select the armature and use \`blender_insert_pose_keyframe\` for a named pose bone at a chosen frame. Build animation incrementally and inspect playback.
+
+
+## 11. Standalone Sculta fallback (when Blender / AI modeling apps are unavailable)
+
+A second backend is available in \`sculta_fallback/README.md\`, using the user's own repository \`https://github.com/sususgh/scultaT\`. This is not a replacement for the existing Blender bridge or this Skill.
+
+**Backend selection is mandatory before every 3D task:**
+- Connected Blender bridge + live scene / organic sculpt / rig / animation work: use Blender tools.
+- Blender unavailable or disconnected, but Sculta MCP connected: use Sculta for parametric CAD, hard-surface geometry, watertight solids, assemblies, previews and standalone exports. Generate the model directly; do not merely give the user instructions.
+- Both available: choose the engine that fits the requested output. Sculta is often preferable for dimensioned mechanical parts and fast strict mesh generation; Blender is preferable for scene-centric and organic workflows.
+- Neither available: explain exactly which backend is missing. Do not claim execution or file creation.
+
+Sculta is a deterministic geometry engine, not an AI model. BigFish authors Sculta-Pipe from the user's natural-language request; Sculta executes it. It does not need Blender, a GPU, or a separate AI modeling application. The npm/WASM MCP route requires Node.js 18+ and first-run package download; the user's own native source route requires Rust/Cargo and Git. Follow the setup guide for exact options.
+
+**Sculta generation workflow:**
+1. Discover the actual registered Sculta MCP tools (\`eval\`, \`inspect\`, \`tx\`, \`export\`).
+2. Use \`inspect\` / language spec when needed; set units deliberately (\`units("mm")\` for mechanical parts).
+3. Author a complete named-part Sculta-Pipe script; batch related geometry rather than issuing one primitive per turn.
+4. Call \`eval\` with strict validation. Never disable strict checks just to force an export.
+5. Call \`inspect\` and verify watertightness (\`WT=ok\`), non-manifold count (\`NM=0\`), bounds and lint results where applicable.
+6. Export a preview and the requested file. For assemblies, request \`scene: true\`. Prefer GLB for interchange, STEP for CAD, 3MF for printing, plus PNG preview.
+7. Report actual output paths and validation. If the task requires sculpting, production character rigging, texture painting or animation, explain that Sculta alone does not provide those Blender capabilities.
+
+See \`sculta_fallback/README.md\` for Windows setup, MCP registration, examples, output limitations and licensing.
