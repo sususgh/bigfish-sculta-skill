@@ -176,5 +176,23 @@ def blender_create_mesh(name: str, vertices: list[list[float]], faces: list[list
     return _call("POST", "/execute", {"action": "create_mesh", "params": {
         "name": name, "vertices": vertices, "faces": faces}})
 
+
+@mcp.tool()
+def blender_uv_smart_project(margin: float = 0.02) -> dict:
+    """Create UVs for the active mesh using Blender Smart UV Project."""
+    return _call("POST", "/execute", {"action": "uv_smart_project", "params": {"margin": margin}})
+
+
+@mcp.tool()
+def blender_create_basic_rig(name: str, bones: list[dict]) -> dict:
+    """Create an armature from named bone definitions. Each bone: {name, head:[x,y,z], tail:[x,y,z], parent?:name}. Active object must be the character mesh; automatic weights are attempted."""
+    return _call("POST", "/execute", {"action": "create_basic_rig", "params": {"name": name, "bones": bones}})
+
+
+@mcp.tool()
+def blender_insert_pose_keyframe(bone: str, frame: int) -> dict:
+    """Insert location, rotation and scale keyframes for a named pose bone on the active armature."""
+    return _call("POST", "/execute", {"action": "insert_pose_keyframe", "params": {"bone": bone, "frame": frame}})
+
 if __name__ == "__main__":
     mcp.run()
