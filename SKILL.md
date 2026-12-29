@@ -148,3 +148,6 @@ The current development bridge also provides tools for:
 - Inserting transform keyframes, setting frame ranges, and rendering a still image to an explicit path.
 
 Use modifiers non-destructively by default. Before applying a modifier, explain that it changes the editable modifier stack. Rendering requires a valid camera and configured render engine. Do not infer that these tools provide automatic character retopology, sculpting, UV unwrapping, rigging, skin weights, or complex motion generation; those capabilities are not implemented by this initial bridge.
+
+
+- Custom geometry: use `blender_create_mesh` for explicit vertex/face topology (bounded to 50,000 vertices/faces); inspect results before adding modifiers.
