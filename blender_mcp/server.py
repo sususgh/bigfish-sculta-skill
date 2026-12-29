@@ -194,5 +194,89 @@ def blender_insert_pose_keyframe(bone: str, frame: int) -> dict:
     """Insert location, rotation and scale keyframes for a named pose bone on the active armature."""
     return _call("POST", "/execute", {"action": "insert_pose_keyframe", "params": {"bone": bone, "frame": frame}})
 
+
+# Advanced Blender workflows (bridge API 0.3.0)
+
+@mcp.tool()
+def blender_sculpt_refine_mesh(voxel_size: float = 0.025, adaptivity: float = 0.0,
+                               smooth_iterations: int = 2, smooth_factor: float = 0.5) -> dict:
+    """Voxel-remesh and relax the active mesh for sculpt preparation. This is not semantic AI sculpting."""
+    return _call("POST", "/execute", {"action": "sculpt_refine_mesh", "params": {
+        "voxel_size": voxel_size, "adaptivity": adaptivity,
+        "smooth_iterations": smooth_iterations, "smooth_factor": smooth_factor}})
+
+
+@mcp.tool()
+def blender_clean_mesh_topology(merge_distance: float = 0.0001,
+                                recalculate_normals: bool = True) -> dict:
+    """Merge near-duplicate vertices, dissolve degenerate geometry and recalculate normals on the active mesh."""
+    return _call("POST", "/execute", {"action": "clean_mesh_topology", "params": {
+        "merge_distance": merge_distance, "recalculate_normals": recalculate_normals}})
+
+
+@mcp.tool()
+def blender_add_multires_sculpt_levels(levels: int = 1, name: str = "DSH_Multires") -> dict:
+    """Add Multiresolution levels to the active mesh for subsequent manual or AI-authored sculpting."""
+    return _call("POST", "/execute", {"action": "add_multires_sculpt_levels", "params": {
+        "levels": levels, "name": name}})
+
+
+@mcp.tool()
+def blender_inspect_skin_weights(max_influences: int = 4, tolerance: float = 0.02) -> dict:
+    """Report unweighted vertices, excess bone influences and non-normalized skin weights on the active mesh."""
+    return _call("POST", "/execute", {"action": "inspect_skin_weights", "params": {
+        "max_influences": max_influences, "tolerance": tolerance}})
+
+
+@mcp.tool()
+def blender_repair_skin_weights(max_influences: int = 4) -> dict:
+    """Normalize existing skin weights and limit influences. Does not invent missing vertex weights."""
+    return _call("POST", "/execute", {"action": "repair_skin_weights", "params": {
+        "max_influences": max_influences}})
+
+
+@mcp.tool()
+def blender_generate_starter_action(template: str = "idle", action_name: str = "DSH_Action",
+                                    start_frame: int = 1, frame_count: int = 48) -> dict:
+    """Generate a deterministic starter idle, wave or walk action for an active armature; inspect and refine bone mapping."""
+    return _call("POST", "/execute", {"action": "generate_starter_action", "params": {
+        "template": template, "action_name": action_name,
+        "start_frame": start_frame, "frame_count": frame_count}})
+
+
+@mcp.tool()
+def blender_preview_character_action(frame: int) -> dict:
+    """Set the active armature's current frame to preview its assigned action."""
+    return _call("POST", "/execute", {"action": "preview_character_action", "params": {"frame": frame}})
+
+
+@mcp.tool()
+def blender_create_procedural_pbr_material(pattern: str = "noise", name: str = "DSH_Procedural",
+                                           scale: float = 5.0, metallic: float = 0.0,
+                                           roughness: float = 0.5,
+                                           color_a: list[float] | None = None,
+                                           color_b: list[float] | None = None) -> dict:
+    """Create a procedural Noise, Voronoi or Wave PBR node material with color ramp and bump on the active mesh."""
+    params = {"pattern": pattern, "name": name, "scale": scale,
+              "metallic": metallic, "roughness": roughness}
+    if color_a is not None: params["color_a"] = color_a
+    if color_b is not None: params["color_b"] = color_b
+    return _call("POST", "/execute", {"action": "create_procedural_pbr_material", "params": params})
+
+
+@mcp.tool()
+def blender_pack_uv_islands(margin: float = 0.02) -> dict:
+    """Create Smart UVs if absent, then pack the active mesh's UV islands."""
+    return _call("POST", "/execute", {"action": "pack_uv_islands", "params": {"margin": margin}})
+
+
+@mcp.tool()
+def blender_bake_pbr_texture(filepath: str, bake_type: str = "DIFFUSE",
+                             resolution: int = 1024) -> dict:
+    """Bake DIFFUSE, NORMAL, AO or EMIT texture to an explicit PNG path using Cycles. Requires UVs and a node material."""
+    return _call("POST", "/execute", {"action": "bake_pbr_texture", "params": {
+        "filepath": filepath, "bake_type": bake_type, "resolution": resolution}})
+
+
 if __name__ == "__main__":
     mcp.run()
