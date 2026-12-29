@@ -109,3 +109,29 @@ Sculta 用于适合的几何资产；AI 3D 生成后端用于模型生成；贴�
 - StableGen: https://github.com/sakalond/StableGen
 - Blender: https://github.com/blender/blender
 - Godot: https://github.com/godotengine/godot
+
+
+## 10. Blender direct-control integration (BigFish + DSH)
+
+The existing Blender workflow remains part of this Skill. **Do not replace or remove this Skill when adding Blender control.** The Skill describes modeling intent and workflow; it does not itself grant desktop or application control.
+
+The supported first integration uses three cooperating parts:
+
+1. **Blender add-on**: install and enable \`dsh_blender_bridge\` from the companion \`sususgh/blenderDA\` repository. In its preferences, set a private random token and start the bridge.
+2. **Local MCP server**: run the \`blender_mcp/server.py\` server from this repository and register it in the DSH host as a local stdio MCP server. Set \`DSH_BLENDER_URL\` and \`DSH_BLENDER_TOKEN\` in the MCP process environment. Never commit the token.
+3. **This Skill**: use the registered \`blender_*\` MCP tools for actual Blender operations. First call \`blender_health\`; if unavailable, report the exact connection issue rather than pretending a model was created.
+
+### Required task behavior
+
+- Before editing, call \`blender_health\` and \`blender_inspect_scene\` to confirm connection and understand the current scene.
+- Build incrementally using the available allowlisted tools, then inspect the scene again.
+- Use \`blender_set_active_material_color\` only after selecting/creating the intended active object.
+- Save only to a user-approved explicit \`.blend\` path using \`blender_save_project\`.
+- Do not claim detailed sculpting, topology refinement, rigging, animation, UV authoring, rendering, or export unless the corresponding executable tools are actually registered and the operation succeeded.
+- If the bridge is not connected, distinguish the failure: Blender add-on not running, token mismatch, local MCP process not registered, or DSH tool not exposed. Do not silently fall back to merely describing steps as if execution occurred.
+
+### Initial supported tools
+
+\`blender_health\`, \`blender_available_actions\`, \`blender_inspect_scene\`, \`blender_create_cube\`, \`blender_create_uv_sphere\`, \`blender_create_cylinder\`, \`blender_set_active_material_color\`, \`blender_set_active_transform\`, \`blender_rename_active\`, and \`blender_save_project\`.
+
+The first bridge release is a tested-connection foundation only after the user runs the end-to-end Blender/DSH test. Advanced mesh editing, sculpting, rigging, animation, rendering, and exporters are subsequent modules.
