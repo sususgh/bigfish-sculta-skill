@@ -1,0 +1,55 @@
+# BigFish Blender MCP bridge
+
+This MCP server is the DSH-facing half of the integration. It preserves the existing `bigfish-sculta-skill`; it does not replace it.
+
+## Requirements
+
+- Python 3.10+
+- Blender with the companion `dsh_blender_bridge` add-on enabled
+- DSH host that supports local stdio MCP servers
+- `mcp` Python package
+
+Install the MCP server dependencies in a dedicated environment:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+python -m pip install -e .
+```
+
+Set environment variables for the MCP process:
+
+- `DSH_BLENDER_URL=http://127.0.0.1:8765`
+- `DSH_BLENDER_TOKEN=<the same random token configured in Blender add-on preferences>`
+
+Example MCP stdio server entry (adapt the executable path to your Python environment):
+
+```json
+{
+  "mcpServers": {
+    "bigfish-blender": {
+      "command": "C:\\path\\to\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\bigfish-sculta-skill\\blender_mcp\\server.py"],
+      "env": {
+        "DSH_BLENDER_URL": "http://127.0.0.1:8765",
+        "DSH_BLENDER_TOKEN": "REPLACE_WITH_THE_SAME_LOCAL_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Do not commit a real token to Git. Keep the token local to the user's machine.
+
+## First connection test
+
+1. Start Blender and click **Start DSH Bridge** in the add-on preferences.
+2. Open `http://127.0.0.1:8765/health` in the same Windows computer; expect JSON with `"ok": true`.
+3. Configure the MCP stdio server in DSH and restart/reload its MCP tools.
+4. Call `blender_health`, then `blender_create_cube`, then `blender_inspect_scene`.
+5. Assign a material with `blender_set_active_material_color`.
+
+If step 2 fails, troubleshoot the Blender add-on. If step 2 works but DSH cannot list/call the tools, troubleshoot the DSH MCP registration. A Skill file alone does not register MCP tools.
+
+The initial action set is deliberately allowlisted. It does not execute arbitrary Python, shell commands, or scripts sent by the model.
