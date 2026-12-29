@@ -170,5 +170,11 @@ def blender_render_still(filepath: str, image_format: str = "PNG") -> dict:
     return _call("POST", "/execute", {"action": "render_still", "params": {"filepath": filepath, "format": image_format}})
 
 
+@mcp.tool()
+def blender_create_mesh(name: str, vertices: list[list[float]], faces: list[list[int]]) -> dict:
+    """Create a custom mesh from vertex coordinates and polygon index lists. Limit: 50,000 vertices/faces."""
+    return _call("POST", "/execute", {"action": "create_mesh", "params": {
+        "name": name, "vertices": vertices, "faces": faces}})
+
 if __name__ == "__main__":
     mcp.run()
