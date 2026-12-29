@@ -90,5 +90,85 @@ def blender_save_project(filepath: str) -> dict:
     return _call("POST", "/execute", {"action": "save_blend", "params": {"filepath": filepath}})
 
 
+@mcp.tool()
+def blender_create_plane(size: float = 2.0, location: list[float] | None = None, name: str = "DSH_Plane") -> dict:
+    """Create a plane mesh."""
+    return _call("POST", "/execute", {"action": "create_plane", "params": {"size": size, "location": location or [0, 0, 0], "name": name}})
+
+
+@mcp.tool()
+def blender_create_cone(size: float = 2.0, location: list[float] | None = None, name: str = "DSH_Cone") -> dict:
+    """Create a cone mesh."""
+    return _call("POST", "/execute", {"action": "create_cone", "params": {"size": size, "location": location or [0, 0, 0], "name": name}})
+
+
+@mcp.tool()
+def blender_create_torus(size: float = 2.0, location: list[float] | None = None, name: str = "DSH_Torus") -> dict:
+    """Create a torus mesh."""
+    return _call("POST", "/execute", {"action": "create_torus", "params": {"size": size, "location": location or [0, 0, 0], "name": name}})
+
+
+@mcp.tool()
+def blender_create_monkey(size: float = 2.0, location: list[float] | None = None, name: str = "DSH_Suzanne") -> dict:
+    """Create Blender's Suzanne monkey-head mesh, useful as a test asset."""
+    return _call("POST", "/execute", {"action": "create_monkey", "params": {"size": size, "location": location or [0, 0, 0], "name": name}})
+
+
+@mcp.tool()
+def blender_select_object(name: str) -> dict:
+    """Select an object by exact name and make it active."""
+    return _call("POST", "/execute", {"action": "select_object", "params": {"name": name}})
+
+
+@mcp.tool()
+def blender_add_modifier(kind: str, name: str = "", width: float = 0.1, segments: int = 3,
+                         levels: int = 2, render_levels: int = 3, thickness: float = 0.05,
+                         count: int = 2, offset: list[float] | None = None,
+                         ratio: float = 0.5, x: bool = True, y: bool = False, z: bool = False) -> dict:
+    """Add an allowlisted BEVEL, SUBSURF, SOLIDIFY, MIRROR, ARRAY, DECIMATE, or WEIGHTED_NORMAL modifier to the active object."""
+    params = {"kind": kind, "name": name or kind.title(), "width": width, "segments": segments,
+              "levels": levels, "render_levels": render_levels, "thickness": thickness,
+              "count": count, "offset": offset or [1, 0, 0], "ratio": ratio, "x": x, "y": y, "z": z}
+    return _call("POST", "/execute", {"action": "add_modifier", "params": params})
+
+
+@mcp.tool()
+def blender_apply_modifier(name: str) -> dict:
+    """Apply a named modifier on the active mesh object in Object Mode; this is destructive to the modifier stack."""
+    return _call("POST", "/execute", {"action": "apply_modifier", "params": {"name": name}})
+
+
+@mcp.tool()
+def blender_shade_smooth() -> dict:
+    """Set all polygons on the active mesh to smooth shading."""
+    return _call("POST", "/execute", {"action": "shade_smooth", "params": {}})
+
+
+@mcp.tool()
+def blender_set_pbr_material(base_color: list[float], metallic: float = 0.0, roughness: float = 0.5,
+                             name: str = "DSH_PBR") -> dict:
+    """Create and assign a Principled BSDF material to the active object."""
+    return _call("POST", "/execute", {"action": "set_pbr_material", "params": {
+        "base_color": base_color, "metallic": metallic, "roughness": roughness, "name": name}})
+
+
+@mcp.tool()
+def blender_insert_transform_keyframe(frame: int) -> dict:
+    """Insert location, rotation and scale keyframes for the active object at a frame."""
+    return _call("POST", "/execute", {"action": "insert_transform_keyframe", "params": {"frame": frame}})
+
+
+@mcp.tool()
+def blender_set_frame_range(start: int = 1, end: int = 120) -> dict:
+    """Set the scene animation frame range."""
+    return _call("POST", "/execute", {"action": "set_frame_range", "params": {"start": start, "end": end}})
+
+
+@mcp.tool()
+def blender_render_still(filepath: str, image_format: str = "PNG") -> dict:
+    """Render the current scene to an explicit image filepath. A camera and render engine must be configured."""
+    return _call("POST", "/execute", {"action": "render_still", "params": {"filepath": filepath, "format": image_format}})
+
+
 if __name__ == "__main__":
     mcp.run()
