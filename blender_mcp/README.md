@@ -53,3 +53,18 @@ Do not commit a real token to Git. Keep the token local to the user's machine.
 If step 2 fails, troubleshoot the Blender add-on. If step 2 works but DSH cannot list/call the tools, troubleshoot the DSH MCP registration. A Skill file alone does not register MCP tools.
 
 The initial action set is deliberately allowlisted. It does not execute arbitrary Python, shell commands, or scripts sent by the model.
+
+
+## Expanded modeling and animation tools (0.2)
+
+The current development branch also exposes:
+- Primitive mesh creation: plane, cone, torus and Suzanne.
+- Exact-name object selection.
+- Non-destructive modifier stack: bevel, subdivision surface, solidify, mirror, array, decimate and weighted normal.
+- Explicit modifier application (destructive to the stack; use only when intended).
+- Smooth polygon shading.
+- Principled BSDF material creation with base color, metallic and roughness.
+- Transform keyframes and scene frame-range setup.
+- Still rendering to an explicit output path (requires a valid camera and render engine).
+
+These are real Blender operations, but they are not a complete character sculpting, retopology, auto-rigging or motion-generation system. Those require dedicated tools and separate integration/testing. Rendering and file saving write files to disk; specify the destination deliberately.
