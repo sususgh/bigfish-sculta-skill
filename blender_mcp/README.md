@@ -71,3 +71,16 @@ These are real Blender operations, but they are not a complete character sculpti
 
 
 Basic rigging accepts an explicit skeleton definition (bone names, head/tail coordinates and optional parent bone names). It attempts Blender automatic weights for the active mesh; this can fail on unsuitable topology and must be inspected manually. This is a starter rigging utility, not a production auto-rigging solution.
+
+
+## Advanced modeling tools (Blender bridge 0.3.0)
+
+The companion add-on now advertises additional allowlisted operations, and this MCP server exposes matching tools:
+
+- Sculpt preparation: `blender_sculpt_refine_mesh`, `blender_clean_mesh_topology`, `blender_add_multires_sculpt_levels`.
+- Character workflow: `blender_inspect_skin_weights`, `blender_repair_skin_weights`, `blender_generate_starter_action`, `blender_preview_character_action`.
+- Materials and UV: `blender_create_procedural_pbr_material`, `blender_pack_uv_islands`, `blender_bake_pbr_texture`.
+
+These are executable Blender operations, not claims of a complete neural sculpting or texture-generation model. Voxel remesh prepares topology but does not sculpt semantic facial features, hair or garment folds. Weight repair normalizes existing weights but cannot infer missing influences. Starter actions are deterministic templates, not motion capture. Procedural node materials and Cycles baking are not neural image-to-texture generation. Read `../scripts/addons/dsh_blender_bridge/ADVANCED_WORKFLOWS.md` for limits and validation.
+
+Restart Blender after updating the add-on, restart/reload the MCP server in DSH, then call `blender_available_actions` to confirm that the installed bridge advertises the 0.3.0 actions.
