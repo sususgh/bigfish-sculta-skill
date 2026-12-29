@@ -210,3 +210,22 @@ These are procedural material and baking tools, not neural texture generation. I
 
 ### Required honesty and validation
 Never state that the three advanced modules are fully AI-autonomous. Report each operation as executed only after the MCP call succeeds. A full production workflow still needs a specialized neural sculpt/texture backend for semantic detail generation, manual or automatic topology review, validated rig weights, animation cleanup, and a real Blender version smoke test. Use the companion add-on's \`ADVANCED_WORKFLOWS.md\` and MCP README for installation and current limits.
+
+
+## 13. Two-option installation and automatic engine detection
+
+At Skill setup, present exactly two clear choices:
+
+**Option 1 — No modeling application installed:** use the standalone Sculta backend. Check that the Sculta MCP server is registered and responding. This route does not require Blender. It is intended for parametric, CAD-like and hard-surface geometry.
+
+**Option 2 — Modeling application installed (Blender):** use the BlenderDA control bridge. Check that Blender is installed, read its actual version, verify that the DSH Blender add-on is enabled and its local bridge responds, then verify the matching Blender MCP tools are registered. Do not treat the mere presence of a Blender executable or folder as proof that control works.
+
+**Automatic detection and routing:**
+1. On setup and before each modeling task, probe both backends independently: Blender health/version/actions and Sculta MCP availability/capabilities.
+2. If the user selected Option 2, prefer BlenderDA only after all Blender checks pass. If Blender is missing or the bridge is disconnected, explain the exact failed check and ask whether to use Option 1 as a fallback; do not silently change the user's selected mode.
+3. If the user selected Option 1, use Sculta even if Blender happens to be installed, unless the user changes the selection or explicitly requests Blender.
+4. If the user chooses automatic mode, select per task: BlenderDA for live scene editing, organic workflows, rigging, animation, UV/material/baking operations; Sculta for parametric CAD, dimensioned parts, hard-surface geometry and standalone exports.
+5. If both engines are unavailable, report that neither is connected and provide the specific setup requirement. Never claim a model was generated without a successful engine operation and verified output.
+6. Keep one natural-language chat entry point. BigFish interprets the request, selects the approved backend, executes the tool calls, checks the output and reports the real file path and validation status.
+
+The two options are backend choices inside one Skill package, not two separate Skills and not two separate chat agents. A future image-to-3D neural model is an optional third capability that can be detected and routed independently; it must not be implied to exist merely because a reference photo was uploaded.
