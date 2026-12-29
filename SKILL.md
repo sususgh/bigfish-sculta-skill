@@ -135,3 +135,16 @@ The supported first integration uses three cooperating parts:
 \`blender_health\`, \`blender_available_actions\`, \`blender_inspect_scene\`, \`blender_create_cube\`, \`blender_create_uv_sphere\`, \`blender_create_cylinder\`, \`blender_set_active_material_color\`, \`blender_set_active_transform\`, \`blender_rename_active\`, and \`blender_save_project\`.
 
 The first bridge release is a tested-connection foundation only after the user runs the end-to-end Blender/DSH test. Advanced mesh editing, sculpting, rigging, animation, rendering, and exporters are subsequent modules.
+
+
+### Expanded Blender capabilities available in the companion bridge
+
+The current development bridge also provides tools for:
+- Creating planes, cones, tori and Suzanne test meshes.
+- Selecting objects by exact name.
+- Adding non-destructive bevel, subdivision, solidify, mirror, array, decimate and weighted-normal modifiers.
+- Applying a named modifier only when the user/task explicitly intends to bake it into mesh data.
+- Smooth shading and Principled BSDF material creation (base color, metallic, roughness).
+- Inserting transform keyframes, setting frame ranges, and rendering a still image to an explicit path.
+
+Use modifiers non-destructively by default. Before applying a modifier, explain that it changes the editable modifier stack. Rendering requires a valid camera and configured render engine. Do not infer that these tools provide automatic character retopology, sculpting, UV unwrapping, rigging, skin weights, or complex motion generation; those capabilities are not implemented by this initial bridge.
