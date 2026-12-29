@@ -314,3 +314,17 @@ The two options are backend choices inside one Skill package, not two separate S
 每个复杂模型交付前按 100 分检查：整体轮廓与比例 25 分、结构完整性 20 分、局部细节 20 分、材质与纹理 15 分、拓扑/几何质量 10 分、多视角一致性 10 分。低于 85 分必须标记为“需要返工”，并指出具体缺陷；分数是内部质量检查，不得冒充客观行业认证。若没有参考资料或对应检查工具，应标注“未评估”，不能虚构分数。
 
 **最终原则：先研究、列结构、做参考板、灰模核对，再精细建模和多视角验收。用户指出粗糙时，必须针对缺陷返工，不得仅靠增加多边形数量应付。**
+
+
+### 15.6 已核验的起步资料入口
+
+以下是起步资料，不是完整训练数据集；每次具体任务仍需按产品型号、角色风格和许可条件补充检索：
+
+- Blender Studio — [Realistic Character Workflow](https://studio.blender.org/training/realistic-human-research/)：真实人物建模、雕刻、重拓扑、服装形体和迭代流程。
+- Blender Studio — [Use of Base Meshes](https://studio.blender.org/training/realistic-human-research/use-of-base-meshes/)：基础人体网格、均匀四边面拓扑、A-Pose、尺度与雕刻准备。
+- Blender Studio — [Modeling / Asset Creation](https://studio.blender.org/tools/artist-guide/asset-creation/modeling)：生产级模型、拓扑、UV 和硬表面参考方法。
+- Blender 官方手册 — [Mesh Structure](https://docs.blender.org/manual/en/dev/modeling/meshes/structure.html)：顶点、边、面、边环和拓扑基础。
+- 一次性纸尿裤结构研究示例 — [Disposable diaper life-cycle study](https://www.sciencedirect.com/science/article/pii/S0959652615001535)：介绍面层、导流层、吸收芯体和底层等典型结构；具体产品仍以制造商规格和结构图为准。
+- 纸尿裤分层结构图示例 — [Exploded construction diagram (PDF)](https://www.joa.com/wp-content/uploads/JOA-J7I-AP.pdf#page=7)：可用于理解无纺布面层、导流层、防漏隔边、弹性部件和底层的相对关系；需核对图示许可及其适用产品类型。
+
+引用这些资料时只提取建模所需的事实和结构，不复制受版权保护的整套课程、图片或模型资产。
