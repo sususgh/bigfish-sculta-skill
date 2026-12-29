@@ -180,3 +180,33 @@ Sculta is a deterministic geometry engine, not an AI model. BigFish authors Scul
 7. Report actual output paths and validation. If the task requires sculpting, production character rigging, texture painting or animation, explain that Sculta alone does not provide those Blender capabilities.
 
 See \`sculta_fallback/README.md\` for Windows setup, MCP registration, examples, output limitations and licensing.
+
+
+## 12. Blender advanced workflows (bridge 0.3.0)
+
+When the matching MCP tools are actually registered, use these three capability groups. First call \`blender_available_actions\` and confirm the installed add-on advertises the action before invoking it.
+
+### A. Sculpt preparation and topology
+- \`blender_sculpt_refine_mesh\`: voxel remesh and smooth relaxation to prepare a mesh for sculpting.
+- \`blender_clean_mesh_topology\`: merge near-duplicate vertices, dissolve degenerate geometry and recalculate normals.
+- \`blender_add_multires_sculpt_levels\`: add multiresolution levels for subsequent detailed sculpt work.
+
+These operations do not autonomously invent facial anatomy, hair strands, garment folds or semantic details. BigFish must author detailed geometry/strokes or use a separately installed image/mesh-generation model. Do not call voxel remesh "AI sculpting" or "automatic retopology".
+
+### B. Character rigging, weights and motion
+- \`blender_inspect_skin_weights\`: inspect unweighted vertices, excess influences and normalization.
+- \`blender_repair_skin_weights\`: normalize existing weights and limit influences; it cannot assign missing weights.
+- \`blender_generate_starter_action\`: create deterministic \`idle\`, \`wave\` or \`walk\` starter motion on an active armature.
+- \`blender_preview_character_action\`: set a frame to inspect the active action.
+
+Use meaningful bone names and inspect deformations, foot contacts and loops. Starter actions are not production motion capture or fully semantic animation generation.
+
+### C. Materials, UV and baking
+- \`blender_create_procedural_pbr_material\`: build Noise/Voronoi/Wave procedural nodes with color ramp and bump.
+- \`blender_pack_uv_islands\`: create Smart UVs if absent, then pack islands.
+- \`blender_bake_pbr_texture\`: bake Diffuse, Normal, AO or Emit to an explicit PNG path using Cycles.
+
+These are procedural material and baking tools, not neural texture generation. Inspect seams, UV overlap, bake settings and the saved image.
+
+### Required honesty and validation
+Never state that the three advanced modules are fully AI-autonomous. Report each operation as executed only after the MCP call succeeds. A full production workflow still needs a specialized neural sculpt/texture backend for semantic detail generation, manual or automatic topology review, validated rig weights, animation cleanup, and a real Blender version smoke test. Use the companion add-on's \`ADVANCED_WORKFLOWS.md\` and MCP README for installation and current limits.
