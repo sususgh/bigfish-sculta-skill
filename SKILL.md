@@ -229,3 +229,31 @@ At Skill setup, present exactly two clear choices:
 6. Keep one natural-language chat entry point. BigFish interprets the request, selects the approved backend, executes the tool calls, checks the output and reports the real file path and validation status.
 
 The two options are backend choices inside one Skill package, not two separate Skills and not two separate chat agents. A future image-to-3D neural model is an optional third capability that can be detected and routed independently; it must not be implied to exist merely because a reference photo was uploaded.
+
+
+## 14. 中文安装提示与用户告知（发布必备）
+
+安装时向用户明确展示两个后端选项，不能把它们描述成两个独立 Skill：
+
+**选项 1：未安装 Blender — Sculta 独立模式**
+- 不需要 Blender 或 BlenderDA 插件。
+- 仍需安装并连接 Sculta MCP（Node.js 18+ 的 npm/WASM 方式，或 Git + Rust/Cargo 源码构建方式）。
+- 适合参数化 CAD、尺寸化零件、硬表面几何和 Sculta 支持的导出格式。
+- Sculta 是确定性几何执行引擎，不是生成式 AI；它本身不提供照片理解、语义化有机雕刻、专业角色绑定或复杂动画。
+
+**选项 2：已安装 Blender — BlenderDA 控制模式**
+- 除 Blender 软件外，还必须安装并启用 dsh_blender_bridge 插件、设置私有随机令牌、启动本机桥接，并在 DSH 中注册本 Skill 的 blender_mcp 本地 stdio 服务。
+- Blender 控制期间必须保持运行。只有健康检查成功、版本/动作能力确认且 MCP 工具真实注册后，才可宣称可以操控 Blender。
+- Blender 版本兼容性必须以实际测试记录为准；没有测试过的版本标注为“未验证”，不得推断兼容。
+
+**自动检测规则**
+- 安装选择是默认后端；每次任务开始前仍需分别检测连接与能力。
+- 选项 1 固定优先使用 Sculta；选项 2 在 Blender、插件、桥接、MCP 全部通过检查后才使用 BlenderDA。
+- 选项 2 失败时，报告具体原因并询问用户是否切换 Sculta，不得静默切换。
+- 两个后端都不可用时，明确告知用户安装/连接要求；不得伪称已经生成模型。
+
+**能力披露**
+- 自然语言建模只有在对应后端连接并成功执行后才算完成。
+- 照片转 3D 需要另行安装和配置图像到 3D 模型后端；单张照片不保证完整还原背面和遮挡区域。
+- Sculta 几何建模、Blender 程序化材质/烘焙、基础动作模板，不得宣传为神经网络语义雕刻、AI 自动生成完整 PBR 贴图或生产级动作捕捉。
+- README、安装向导、技能说明和发布说明必须一致列出前置条件、版本测试状态、已实现能力与限制。未完成端到端测试的能力标记为“未验证”。
