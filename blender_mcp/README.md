@@ -64,7 +64,10 @@ The current development branch also exposes:
 - Explicit modifier application (destructive to the stack; use only when intended).
 - Smooth polygon shading.
 - Principled BSDF material creation with base color, metallic and roughness.
-- Transform keyframes and scene frame-range setup.
+- Transform keyframes, named pose-bone keyframes, scene frame-range setup, and a basic armature builder that attempts automatic weights for the selected character mesh. Smart UV Project unwrap is also available.
 - Still rendering to an explicit output path (requires a valid camera and render engine).
 
 These are real Blender operations, but they are not a complete character sculpting, retopology, auto-rigging or motion-generation system. Those require dedicated tools and separate integration/testing. Rendering and file saving write files to disk; specify the destination deliberately.
+
+
+Basic rigging accepts an explicit skeleton definition (bone names, head/tail coordinates and optional parent bone names). It attempts Blender automatic weights for the active mesh; this can fail on unsuitable topology and must be inspected manually. This is a starter rigging utility, not a production auto-rigging solution.
