@@ -151,3 +151,8 @@ Use modifiers non-destructively by default. Before applying a modifier, explain 
 
 
 - Custom geometry: use `blender_create_mesh` for explicit vertex/face topology (bounded to 50,000 vertices/faces); inspect results before adding modifiers.
+
+
+- UVs: call \`blender_uv_smart_project\` for a first-pass UV layout; inspect seams, distortion and packing before production use.
+- Basic rigging: call \`blender_create_basic_rig\` only after selecting the character mesh. Supply explicit bone names, head/tail coordinates and parent relationships. The tool attempts automatic weights but may fail on difficult topology; inspect the result and do not claim a production-ready rig without validation.
+- Pose animation: select the armature and use \`blender_insert_pose_keyframe\` for a named pose bone at a chosen frame. Build animation incrementally and inspect playback.
