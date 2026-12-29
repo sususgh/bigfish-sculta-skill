@@ -55,3 +55,14 @@ git clone https://github.com/sususgh/bigfish-sculta-skill.git bigfish-sculta
 ## 许可证
 
 本仓库许可证仅覆盖本仓库原创内容。Sculta、TRELLIS.2、Step1X-3D、SUPRA-Tex、StableGen、Blender、Godot 及其模型权重均遵循各自许可证；集成时保留署名、版权声明和许可证要求。
+
+
+## Blender 真正控制能力（保留现有 Skill）
+
+现有技能包继续使用，不需要卸载或替换。要让大肥鱼实际操作 Blender，还必须额外安装 Blender 端控制插件，并在 DSH 中注册本地 MCP 服务。
+
+- Blender 控制插件：见 [blenderDA 控制桥接开发分支](https://github.com/sususgh/blenderDA/tree/feature/dsh-blender-control/scripts/addons/dsh_blender_bridge)。
+- DSH MCP 服务源码：本仓库的 \`blender_mcp/\`。
+- 配置和 Windows 安装/连接测试：见 [blender_mcp/README.md](blender_mcp/README.md)。
+
+技能包本身不是远程桌面控制器，也不会因为安装后自动获得 Blender 权限。按上述两部分完成安装并在 DSH 中注册 MCP 后，大肥鱼才会出现 \`blender_*\` 实际操作工具。首版提供健康检查、场景读取、基础几何体创建、材质颜色、变换、重命名和保存；高级雕刻、拓扑、骨骼、动画和渲染工具需要后续逐项实现与验证。
