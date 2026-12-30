@@ -134,8 +134,12 @@ The supported first integration uses three cooperating parts:
 
 \`blender_health\`, \`blender_available_actions\`, \`blender_inspect_scene\`, \`blender_create_cube\`, \`blender_create_uv_sphere\`, \`blender_create_cylinder\`, \`blender_set_active_material_color\`, \`blender_set_active_transform\`, \`blender_rename_active\`, and \`blender_save_project\`.
 
-The first bridge release is a tested-connection foundation only after the user runs the end-to-end Blender/DSH test. Advanced mesh editing, sculpting, rigging, animation, rendering, and exporters are subsequent modules.
+The bridge 0.3.0 development branch includes additional allowlisted operations for custom mesh creation, modifiers, smooth shading, PBR materials, UV unwrap/packing, voxel-remesh sculpt preparation, topology cleanup, Multires levels, basic armature creation, skin-weight diagnostics/normalization, starter actions, procedural node materials, texture baking, frame control, still rendering, and .blend saving. These are deterministic Blender operations, not a neural semantic sculptor or production auto-rigger. Treat each operation as available only when it appears in `blender_available_actions` and its MCP tool is registered. The integration remains unverified on the user's machine until the local bridge and DSH MCP smoke tests pass.
 
+
+### Windows installation helpers
+
+From `blender_mcp` in PowerShell, run `install_blender_addon.ps1` to install the companion add-on files into detected Blender user profiles, then restart Blender and enable the add-on. Run `setup_windows.ps1` to create the isolated MCP Python environment and local DSH configuration. After setting the same generated token in Blender preferences and starting the bridge, run `test_bridge.ps1` for a non-destructive health/authenticated-scene smoke test. These scripts do not silently enable Blender add-ons or edit unknown DSH configuration files; the MCP server entry still needs to be registered in DSH. Never share the token.
 
 ### Expanded Blender capabilities available in the companion bridge
 
