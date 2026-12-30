@@ -84,3 +84,27 @@ The companion add-on now advertises additional allowlisted operations, and this 
 These are executable Blender operations, not claims of a complete neural sculpting or texture-generation model. Voxel remesh prepares topology but does not sculpt semantic facial features, hair or garment folds. Weight repair normalizes existing weights but cannot infer missing influences. Starter actions are deterministic templates, not motion capture. Procedural node materials and Cycles baking are not neural image-to-texture generation. Read `../scripts/addons/dsh_blender_bridge/ADVANCED_WORKFLOWS.md` for limits and validation.
 
 Restart Blender after updating the add-on, restart/reload the MCP server in DSH, then call `blender_available_actions` to confirm that the installed bridge advertises the 0.3.0 actions.
+
+
+## Windows quick setup
+
+From PowerShell, run this script from the checked-out repository:
+
+```powershell
+cd .\blender_mcp
+.\setup_windows.ps1
+```
+
+The script creates an isolated `.venv`, installs this MCP server, generates a fresh 256-bit local bearer token, and writes a DSH MCP server configuration to:
+
+`%LOCALAPPDATA%\BigFish\BlenderBridge\dsh-mcp-config.json`
+
+It stores the matching token at:
+
+`%LOCALAPPDATA%\BigFish\BlenderBridge\bridge-token.txt`
+
+Paste that token into the Blender add-on preferences. Then start the add-on and add the generated `mcpServers.bigfish-blender` entry to DSH's MCP settings. The script does not silently modify unknown DSH configuration files, install Blender, or install the separate Blender add-on.
+
+To verify the bridge before configuring DSH, open `http://127.0.0.1:8765/health` after clicking **Start DSH Bridge**. Then reload DSH MCP tools and call `blender_health` and `blender_inspect_scene`.
+
+The token is a local credential: never paste it into chat, commit it, or expose port 8765 outside the loopback interface.
